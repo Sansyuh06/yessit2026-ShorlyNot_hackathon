@@ -232,7 +232,7 @@ class QstdfClassifier:
                 )
         else:
             # Standalone verify without claimed_signer: key_id must exist in registry
-            if bundle.key_id not in self.key_bindings and not GLOBAL_KEY_REGISTRY.get_key(bundle.key_id):
+            if bundle.key_id not in self.key_bindings.values() and not GLOBAL_KEY_REGISTRY.get_key(bundle.key_id):
                 return ThreatClassification(
                     label=ThreatLabel.IMPERSONATION,
                     passed=False,

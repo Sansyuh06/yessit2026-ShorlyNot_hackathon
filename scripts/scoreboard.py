@@ -90,13 +90,19 @@ def measure_latencies(n_trials: int = 20):
     }
 
 
-def run_pytest_count() -> int:
+def run_pytest_count() -> int | None:
     """Run pytest collect-only to count total registered tests."""
+    import os
+    env = os.environ.copy()
+    env.setdefault("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "-q"],
         capture_output=True,
-        text=True
+        text=True,
+        env=env,
     )
+    if result.returncode != 0:
+        return None
     lines = result.stdout.strip().split("\n")
     for line in lines[::-1]:
         if "test" in line:
@@ -104,7 +110,7 @@ def run_pytest_count() -> int:
             for p in parts:
                 if p.isdigit():
                     return int(p)
-    return 43
+    return None
 
 
 def generate_scoreboard():
@@ -129,19 +135,20 @@ def generate_scoreboard():
     print(f"Verify Latency (Statevector O(n))     : {metrics['avg_verify_ms']:.3f} ms (median {metrics['median_verify_ms']:.3f} ms)")
     print(f"Full Pipeline Transfer Latency        : {metrics['avg_pipe_ms']:.2f} ms (median {metrics['median_pipe_ms']:.2f} ms)")
 
-    # 3. Test suite count
+    # 3. Test suite count (collection only; run pytest -v separately for pass/fail results)
     test_count = run_pytest_count()
     print("\n--- Pytest Suite ---")
-    print(f"Total Collected Tests: {test_count}")
+    print(f"Total Collected Tests: {test_count if test_count is not None else 'unavailable'}")
 
+    test_summary = f"**{test_count} collected (run pytest for pass/fail)**" if test_count is not None else "**unavailable**"
     print("\n================================================================================")
     print("                        CANONICAL DOC TABLE METRICS                             ")
     print("================================================================================")
     print("| Metric | Value |")
     print("|---|---|")
-    print(f"| Pytest Test Suite | **{test_count} / {test_count} PASSED (100%)** |")
+    print(f"| Pytest Test Suite | {test_summary} |")
     print(f"| Sign Latency (64 Aer Circuits) | **~{metrics['avg_sign_ms']:.1f} ms** |")
-    print(f"| Verify Latency (Born-rule O(n)) | **{metrics['avg_verify_ms']:.3f} ms** (< 1 ms) |")
+    print(f"| Verify Latency (Born-rule O(n)) | **{metrics['avg_verify_ms']:.3f} ms** |")
     print(f"| Full Pipeline Latency | **~{metrics['avg_pipe_ms']:.1f} ms** |")
     print(f"| P_forge (n=64, tau=0.2097) | **{p_forge_64:.2e}** (9.40 x 10^-7) |")
     print(f"| P_forge (n=128, tau=0.1541) | **{p_forge_128:.2e}** (7.78 x 10^-17) |")

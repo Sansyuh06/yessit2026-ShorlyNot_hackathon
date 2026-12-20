@@ -12,7 +12,7 @@ import time
 import httpx
 
 
-def check_services(kms_url=None, skeleton_url=None, bank_url=None, timeout_sec=15):
+def check_services(kms_url=None, skeleton_url=None, bank_url=None, timeout_sec=15, allow_no_kms=False):
     if kms_url is None:
         kms_url = os.environ.get("KMS_URL", "http://127.0.0.1:8000")
     if skeleton_url is None:
@@ -66,11 +66,15 @@ def check_services(kms_url=None, skeleton_url=None, bank_url=None, timeout_sec=1
 
         time.sleep(1)
 
-    # If KMS was not running but Skeleton & Bank are, note it
+    # If KMS was not running, only treat as passing when explicitly opted in via --allow-no-kms
     if skeleton_ok and bank_ok and not kms_ok:
-        print("\n[WARNING] Skeleton API and Bank are healthy, but Router KMS was not responding on :8000.")
-        print("  (Bank will use internal hardware simulation fallback for Router Guard).")
-        return True
+        if allow_no_kms:
+            print(f"\n[WARNING] Skeleton API and Bank are healthy, but Router KMS was not responding at {kms_url}.")
+            print("  (--allow-no-kms set: continuing with Router Guard offline/degraded.)")
+            return True
+        print(f"\n[FAILURE] Skeleton API and Bank are healthy, but Router KMS at {kms_url} did not respond.")
+        print("  Start ShorlyNot-Router-Firmware/src/mock_kms.py or pass --allow-no-kms for reduced 2-tier mode.")
+        return False
 
     print("\n[FAILURE] Smoke check failed! One or more critical services did not respond in time:")
     if not kms_ok:
@@ -91,13 +95,15 @@ if __name__ == "__main__":
     parser.add_argument("skeleton_url", nargs="?", default=None, help="Skeleton API URL (default: http://127.0.0.1:8001)")
     parser.add_argument("bank_url", nargs="?", default=None, help="Bank portal URL (default: http://127.0.0.1:8081)")
     parser.add_argument("--timeout", type=int, default=15, help="Maximum wait time in seconds (default: 15)")
+    parser.add_argument("--allow-no-kms", action="store_true", help="Exit 0 even if Router KMS is unreachable (reduced 2-tier mode)")
 
     args = parser.parse_args()
     success = check_services(
         kms_url=args.kms_url,
         skeleton_url=args.skeleton_url,
         bank_url=args.bank_url,
-        timeout_sec=args.timeout
+        timeout_sec=args.timeout,
+        allow_no_kms=args.allow_no_kms
     )
     if not success:
         sys.exit(1)

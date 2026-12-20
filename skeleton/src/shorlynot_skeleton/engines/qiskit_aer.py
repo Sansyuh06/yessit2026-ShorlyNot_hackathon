@@ -17,6 +17,19 @@ from shorlynot_skeleton.qds.pauli import PauliCorrections
 
 # Module-level simulator (reused across calls for speed)
 _SIMULATOR = AerSimulator()
+_NOISY_SIMULATORS: Dict[float, AerSimulator] = {}
+
+
+def _get_noisy_simulator(p0: float) -> AerSimulator:
+    key = round(float(p0), 8)
+    sim = _NOISY_SIMULATORS.get(key)
+    if sim is None:
+        from qiskit_aer.noise import NoiseModel, depolarizing_error
+        noise_model = NoiseModel()
+        noise_model.add_all_qubit_quantum_error(depolarizing_error(key, 1), ["id"])
+        sim = AerSimulator(noise_model=noise_model)
+        _NOISY_SIMULATORS[key] = sim
+    return sim
 
 
 class QiskitAerEngine:
@@ -191,14 +204,56 @@ class QiskitAerEngine:
     def build_verification_circuit(
         bit: int,
         basis: int,
-        provided_syndrome: Tuple[int, int]
+        provided_syndrome: Tuple[int, int],
+        true_syndrome: Tuple[int, int] | None = None,
     ) -> QuantumCircuit:
         """
-        Build an explicit 3-qubit verification circuit testing Bob's correction.
-        Alice creates Bell pair, measures in Bell basis.
-        Bob applies the *claimed* (provided) syndrome correction instead of the true one.
-        If the syndrome is forged/tampered, Bob's measurement will disagree with Alice's bit.
+        Build a Qiskit verification circuit testing Bob's Pauli correction.
+
+        When `true_syndrome` is provided (from Alice's recorded teleportation
+        Bell measurement), Bob's qubit is prepared in U_true^dag |psi(b, beta)>
+        and Bob applies the *claimed* correction U_provided. Matching syndromes
+        recover |psi(b, beta)> identically; mismatched syndromes leave a
+        residual Pauli error detectable in the Z/X basis.
         """
+        if true_syndrome is not None:
+            qr = QuantumRegister(1, 'q')
+            cr = ClassicalRegister(1, 'c')
+            qc = QuantumCircuit(qr, cr)
+
+            # Prepare original message state |psi(b, beta)>
+            if basis == 0:
+                if bit == 1:
+                    qc.x(qr[0])
+            else:
+                if bit == 0:
+                    qc.h(qr[0])
+                else:
+                    qc.x(qr[0])
+                    qc.h(qr[0])
+
+            # Apply U_true^dag = (X^m2 Z^m1)^dag = Z^m1 X^m2 in operator order -> X then Z in circuit order
+            m1_t, m2_t = true_syndrome
+            if m2_t == 1:
+                qc.x(qr[0])
+            if m1_t == 1:
+                qc.z(qr[0])
+
+            # Apply Bob's provided correction U_provided = X^m2 Z^m1 -> Z then X in circuit order
+            m1_p, m2_p = provided_syndrome
+            if m1_p == 1:
+                qc.z(qr[0])
+            if m2_p == 1:
+                qc.x(qr[0])
+
+            # Explicit identity gate carrying depolarizing channel noise when configured
+            qc.id(qr[0])
+
+            if basis == 1:
+                qc.h(qr[0])
+            qc.measure(qr[0], cr[0])
+            return qc
+
         qr = QuantumRegister(3, 'q')
         cr = ClassicalRegister(3, 'c')
         qc = QuantumCircuit(qr, cr)
@@ -226,10 +281,10 @@ class QiskitAerEngine:
 
         # Step 4: Bob applies the PROVIDED syndrome correction directly on q[2]
         m1_p, m2_p = provided_syndrome
-        if m2_p == 1:
-            qc.x(qr[2])
         if m1_p == 1:
             qc.z(qr[2])
+        if m2_p == 1:
+            qc.x(qr[2])
 
         # Step 5: Bob basis rotation if basis == X (beta == 1)
         if basis == 1:
@@ -244,17 +299,25 @@ class QiskitAerEngine:
         bit: int,
         basis: int,
         provided_syndrome: Tuple[int, int],
-        shots: int = 1
+        shots: int = 1,
+        true_syndrome: Tuple[int, int] | None = None,
+        inject_noise: bool = True,
     ) -> int:
         """
-        Execute the full 3-qubit verification circuit on AerSimulator.
+        Execute the verification circuit on AerSimulator.
         Returns Bob's measured bit (0 or 1).
         """
-        qc = self.build_verification_circuit(bit, basis, provided_syndrome)
-        job = _SIMULATOR.run(qc, shots=shots)
+        qc = self.build_verification_circuit(
+            bit, basis, provided_syndrome, true_syndrome=true_syndrome
+        )
+        if inject_noise and self.p0 > 0 and true_syndrome is not None:
+            sim = _get_noisy_simulator(self.p0)
+            job = sim.run(qc, shots=shots)
+        else:
+            job = _SIMULATOR.run(qc, shots=shots)
         counts = job.result().get_counts(qc)
         bitstring = max(counts, key=counts.get)
-        bob_measured = int(bitstring[0])  # c[2] in reversed Qiskit bitstring
+        bob_measured = int(bitstring[0])  # c[0] (1-qubit) or c[2] (3-qubit) in reversed bitstring
         return bob_measured
 
     # ------------------------------------------------------------------ #

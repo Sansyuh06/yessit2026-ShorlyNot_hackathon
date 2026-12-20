@@ -92,7 +92,7 @@
         6. Q-STDF Threat Classification & Double-Entry Ledger Commitment
       </div>
 
-      <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 0.9rem;" {% if stage_state.stage_s.value >= 2 %}disabled style="opacity: 0.5; cursor: not-allowed;"{% endif %}>
+      <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 0.9rem;{% if stage_state.stage_s.value >= 2 %} opacity: 0.5; cursor: not-allowed;{% endif %}" {% if stage_state.stage_s.value >= 2 %}disabled{% endif %}>
         Sign with QDS & Execute Transfer
       </button>
     </form>

@@ -267,10 +267,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function pushOscData(qber, mismatch, tau) {
     oscHistory.shift();
-    // Add tiny realistic jitter for alive look
-    const jitter = (Math.random() - 0.5) * 0.08;
+    // Visual-only oscilloscope smoothing when KMS is online; zero decision coupling.
+    const jitter = currentRouterStatus === 'OFFLINE' ? 0 : (Math.random() - 0.5) * 0.08;
     oscHistory.push({
-      qber: Math.max(0.1, qber + jitter),
+      qber: currentRouterStatus === 'OFFLINE' ? 0 : Math.max(0.1, qber + jitter),
       mismatch: Math.max(0.0, mismatch),
       tau: tau
     });
@@ -310,6 +310,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (nodeRouterCircle) {
         nodeRouterCircle.style.stroke = '#f59e0b';
         nodeRouterCircle.style.filter = 'drop-shadow(0 0 8px #f59e0b)';
+      }
+    } else if (status === 'OFFLINE') {
+      linkRouterKms.setAttribute('class', 'topo-link');
+      if (packet2) packet2.setAttribute('class', 'packet');
+      if (linkEveQkd) linkEveQkd.classList.remove('active');
+      if (nodeEveCircle) {
+        nodeEveCircle.style.stroke = '#64748b';
+        nodeEveCircle.style.filter = '';
+      }
+      if (nodeRouterCircle) {
+        nodeRouterCircle.style.stroke = '#64748b';
+        nodeRouterCircle.style.filter = '';
       }
     } else {
       linkRouterKms.setAttribute('class', 'topo-link topo-link-green');
@@ -394,11 +406,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!res.ok) return;
       const data = await res.json();
 
-      const status = data.status || 'GREEN';
-      const qber = typeof data.qber === 'number' ? data.qber : 1.4;
-      const keyRate = data.key_rate || 2420;
-      const drops = data.dropped_packets || 0;
-      const action = data.router_action || 'ALLOW';
+      const status = data.status || 'OFFLINE';
+      const qber = typeof data.qber === 'number' ? data.qber : 0.0;
+      const keyRate = typeof data.key_rate === 'number' ? data.key_rate : 0;
+      const drops = typeof data.dropped_packets === 'number' ? data.dropped_packets : 0;
+      const action = data.router_action || 'UNKNOWN';
+      const dropsObserved = !!data.dropped_packets_observed;
 
       currentRouterStatus = status;
       currentQber = qber;
@@ -406,10 +419,14 @@ document.addEventListener('DOMContentLoaded', () => {
       autoDemoActive = !!data.auto_demo;
 
       // Update QBER & Key Rate
-      if (routerQberVal) routerQberVal.textContent = `${qber.toFixed(1)}%`;
-      if (routerKeyRateVal) routerKeyRateVal.textContent = `${keyRate.toLocaleString()} bps`;
+      if (routerQberVal) routerQberVal.textContent = status === 'OFFLINE' ? 'N/A' : `${qber.toFixed(1)}%`;
+      if (routerKeyRateVal) routerKeyRateVal.textContent = status === 'OFFLINE' ? 'N/A' : `${keyRate.toLocaleString()} bps`;
       if (routerActionVal) routerActionVal.textContent = action;
-      if (routerDropCounter) routerDropCounter.textContent = `DROPPED RELAY PKTS: ${drops}`;
+      if (routerDropCounter) {
+        routerDropCounter.textContent = dropsObserved
+          ? `DROPPED RELAY PKTS: ${drops}`
+          : 'DROPPED RELAY PKTS: N/A (not observed)';
+      }
 
       // Update QBER Bar visualizer (scale to 22% max)
       const qberPct = Math.min(100, Math.max(4, (qber / 22.0) * 100));
@@ -434,10 +451,31 @@ document.addEventListener('DOMContentLoaded', () => {
         socRemoteStateElem.textContent = remoteState;
       }
 
-      if (status === 'GREEN') {
+      if (status === 'OFFLINE') {
+        if (routerStatusDot) routerStatusDot.style.backgroundColor = '#64748b';
+        if (routerModeBadge) {
+          routerModeBadge.textContent = 'STATUS: OFFLINE (KMS Unreachable)';
+          routerModeBadge.style.color = '#94a3b8';
+          routerModeBadge.style.borderColor = 'rgba(148, 163, 184, 0.4)';
+          routerModeBadge.style.background = 'rgba(148, 163, 184, 0.12)';
+        }
+        if (socRemoteStateElem) socRemoteStateElem.style.color = '#94a3b8';
+        if (routerQberVal) routerQberVal.style.color = '#94a3b8';
+        if (routerActionVal) routerActionVal.style.color = '#94a3b8';
+        if (routerQberStatusText) {
+          routerQberStatusText.textContent = 'KMS OFFLINE — NO LIVE QBER';
+          routerQberStatusText.style.color = '#94a3b8';
+        }
+        if (stripQkdDot) stripQkdDot.style.backgroundColor = '#64748b';
+        if (stripQkdText) {
+          stripQkdText.textContent = 'OFFLINE (KMS Unreachable)';
+          stripQkdText.style.color = '#94a3b8';
+        }
+      } else if (status === 'GREEN') {
         if (routerStatusDot) routerStatusDot.style.backgroundColor = 'var(--soc-green)';
         if (routerModeBadge) {
-          routerModeBadge.innerHTML = `STATUS: GREEN (${data.physical_router_ip || '192.168.1.1'}: ${remoteState})`;
+          const simLabel = data.simulated ? ' [SIM]' : '';
+          routerModeBadge.textContent = `STATUS: GREEN${simLabel} (${data.physical_router_ip || '192.168.1.1'}: ${remoteState})`;
           routerModeBadge.style.color = 'var(--soc-green)';
           routerModeBadge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
           routerModeBadge.style.background = 'rgba(16, 185, 129, 0.15)';
@@ -457,7 +495,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (status === 'YELLOW') {
         if (routerStatusDot) routerStatusDot.style.backgroundColor = 'var(--soc-yellow)';
         if (routerModeBadge) {
-          routerModeBadge.innerHTML = `STATUS: YELLOW (${data.physical_router_ip || '192.168.1.1'}: ${remoteState})`;
+          const simLabel = data.simulated ? ' [SIM]' : '';
+          routerModeBadge.textContent = `STATUS: YELLOW${simLabel} (${data.physical_router_ip || '192.168.1.1'}: ${remoteState})`;
           routerModeBadge.style.color = 'var(--soc-yellow)';
           routerModeBadge.style.borderColor = 'rgba(245, 158, 11, 0.4)';
           routerModeBadge.style.background = 'rgba(245, 158, 11, 0.15)';
@@ -477,7 +516,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } else { // RED
         if (routerStatusDot) routerStatusDot.style.backgroundColor = 'var(--soc-red)';
         if (routerModeBadge) {
-          routerModeBadge.innerHTML = `STATUS: RED (${data.physical_router_ip || '192.168.1.1'}: ${remoteState})`;
+          const simLabel = data.simulated ? ' [SIM]' : '';
+          routerModeBadge.textContent = `STATUS: RED${simLabel} (${data.physical_router_ip || '192.168.1.1'}: ${remoteState})`;
           routerModeBadge.style.color = 'var(--soc-red)';
           routerModeBadge.style.borderColor = 'rgba(239, 68, 68, 0.4)';
           routerModeBadge.style.background = 'rgba(239, 68, 68, 0.15)';
@@ -531,8 +571,14 @@ document.addEventListener('DOMContentLoaded', () => {
   async function fetchSocFeed() {
     try {
       const res = await fetch('/api/soc/feed');
-      if (!res.ok) return;
       const data = await res.json();
+      if (!res.ok || !data.stages) {
+        if (stripThreatPosture) {
+          stripThreatPosture.textContent = 'Q-STDF ENGINE UNAVAILABLE';
+          stripThreatPosture.style.color = '#f87171';
+        }
+        return;
+      }
 
       const s = data.stages.stage_s;
       const q = data.stages.stage_q;
@@ -747,8 +793,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const qberSlider = document.getElementById('qber-tactile-slider');
   const sliderReadout = document.getElementById('slider-readout');
 
+  let qberDebounceTimer = null;
   if (qberSlider) {
-    qberSlider.addEventListener('input', async (e) => {
+    qberSlider.addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
       let statusStr = 'Clean Link (< 4%)';
       if (val >= 11.0) statusStr = '⚠️ BB84 Eavesdropper Cutoff (≥ 11%)';
@@ -756,17 +803,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
       sliderReadout.innerHTML = `Injecting: <strong>${val.toFixed(1)}% QBER</strong> — ${statusStr}`;
 
-      try {
-        await fetch('/api/router/set_qber', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ qber: val })
-        });
-        if (val >= 11.0) playAlertSiren();
-        await fetchRouterTelemetry();
-      } catch (err) {
-        console.debug(err);
-      }
+      if (qberDebounceTimer) clearTimeout(qberDebounceTimer);
+      qberDebounceTimer = setTimeout(async () => {
+        try {
+          await fetch('/api/router/set_qber', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ qber: val })
+          });
+          if (val >= 11.0) playAlertSiren();
+          await fetchRouterTelemetry();
+        } catch (err) {
+          console.debug(err);
+        }
+      }, 120);
     });
   }
 
@@ -847,22 +897,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (result.success) {
           playShieldChime();
+          const mRate = typeof result.mismatch_rate === 'number' ? result.mismatch_rate.toFixed(4) : 'N/A';
+          const tVal = typeof result.tau === 'number' ? result.tau.toFixed(4) : 'N/A';
           simResultBox.classList.add('pass');
-          simResultHeader.textContent = '🟢 TRANSACTION ACCEPTED & QUANTUM-COMMITTED';
+          simResultHeader.textContent = '🟢 DRY-RUN PROBE ACCEPTED (BALANCES UNCHANGED)';
           simResultDetails.innerHTML = `
             <strong>Tx ID:</strong> ${escapeHtml(result.tx_id)}<br>
-            <strong>Status:</strong> Quantum signature verified (Profile T1). Mismatch p̂=${result.mismatch_rate.toFixed(4)} &lt; τ=${result.tau.toFixed(4)}.<br>
-            <strong>Router Netfilter:</strong> Forwarding allowed on Port 8765 (Channel GREEN). ₹${escapeHtml(amount)} transferred to ${escapeHtml(recipient)}.
+            <strong>Status:</strong> Quantum signature verified (Profile T1). Mismatch p̂=${mRate} &lt; τ=${tVal}.<br>
+            <strong>Note:</strong> ${escapeHtml(result.reason || 'Dry-run verification completed.')}
           `;
-          showToast(`Test Transaction Passed: ₹${amount} to ${recipient}`);
+          showToast(`Test Probe Passed: ₹${amount} to ${recipient}`);
         } else {
           playAlertSiren();
           simResultBox.classList.add('drop');
           simResultHeader.textContent = '🔴 TRANSACTION BLOCKED BY HARDWARE/CRYPTOGRAPHIC DEFENSE';
           simResultDetails.innerHTML = `
             <strong>Blocked By:</strong> ${escapeHtml(result.blocked_by || 'POLICY')}<br>
-            <strong>Reason:</strong> ${escapeHtml(result.reason)}<br>
-            <strong>Action:</strong> ${escapeHtml(result.action)} on Port 8765 | Router Status: <span style="color:#ef4444">${escapeHtml(result.router_status)}</span>
+            <strong>Reason:</strong> ${escapeHtml(result.reason || result.detail || 'Blocked')}<br>
+            <strong>Action:</strong> ${escapeHtml(result.action || 'REJECT')} on Port 8765 | Router Status: <span style="color:#ef4444">${escapeHtml(result.router_status || 'UNKNOWN')}</span>
           `;
           showToast('Test Transaction Blocked!');
         }
@@ -950,16 +1002,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const resp = await fetch(`/soc/attack/${atkType}`, { method: 'POST' });
         if (resp.status === 401) {
           alert('Operator authentication required. Please log in with ops / ops123.');
+          return;
         }
-
-        // Also directly tell the router KMS to turn RED immediately
-        await fetch('/api/router/set_state', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ state: 'RED' })
-        });
-
-        showToast(`Attack Injected: ${atkType.toUpperCase()} (Router Turned RED)`);
+        if (!resp.ok) {
+          const errBody = await resp.json().catch(() => ({}));
+          showToast(`Attack request failed: ${errBody.detail || resp.status}`);
+          return;
+        }
+        showToast(`Attack Injected: ${atkType.toUpperCase()} (Router Synced)`);
         await fetchSocFeed();
         await fetchRouterTelemetry();
       } catch (err) {
@@ -993,12 +1043,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const resp = await fetch('/soc/reset', { method: 'POST' });
         if (resp.status === 401) {
           alert('Operator authentication required. Please log in with ops / ops123.');
+          return;
         }
-        await fetch('/api/router/set_state', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ state: 'GREEN' })
-        });
+        if (!resp.ok) {
+          const errBody = await resp.json().catch(() => ({}));
+          showToast(`Reset failed: ${errBody.detail || resp.status}`);
+          return;
+        }
         showToast('All Quantum Defenses Restored: State GREEN');
         await fetchSocFeed();
         await fetchRouterTelemetry();

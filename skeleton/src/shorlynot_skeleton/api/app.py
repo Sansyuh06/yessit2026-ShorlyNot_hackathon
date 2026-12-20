@@ -159,7 +159,7 @@ def get_status() -> Dict[str, Any]:
             "verify_engine": "Statevector syndrome projection & depolarizing noise model",
             "threat_detection": "Q-STDF (Hoeffding Statistical Bounds - No ML)",
             "qkd_support": "BB84 protocol simulation (statistical QBER measurement)",
-            "pqc_support": "AES-256-GCM authenticated encryption (ML-KEM reference interface)",
+            "pqc_support": "ML-KEM-768 + BB84 HKDF + AES-256-GCM wrap; ML-DSA-44 identity signatures (pure-Python reference implementations)",
             "ibm_backend": "Sim-first MVP fallback / IBM Quantum probe"
         },
         "backend": backend_status,

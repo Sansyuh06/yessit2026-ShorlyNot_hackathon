@@ -1,5 +1,5 @@
 """
-Double-entry account ledger and transaction storage for the mock bank.
+Double-entry account ledger, persisted account balances, and transaction storage for the mock bank.
 Supports SQLite database persistence with automatic table initialization.
 """
 
@@ -7,7 +7,7 @@ import os
 import sqlite3
 import logging
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger("shorlynot.bank.ledger")
@@ -30,11 +30,14 @@ class LedgerEntry(BaseModel):
 
 class BankLedger:
     """
-    Bank ledger with SQLite persistence and fast in-memory querying.
+    Bank ledger with SQLite persistence for both transactions and account balances.
     """
 
     def __init__(self, db_path: Optional[str] = None):
-        self.db_path = db_path or os.environ.get("BANK_DB_PATH", os.path.join(os.path.dirname(__file__), "..", "bank_ledger.db"))
+        self.db_path = db_path or os.environ.get(
+            "BANK_DB_PATH",
+            os.path.join(os.path.dirname(__file__), "..", "bank_ledger.db"),
+        )
         self._init_db()
 
     def _init_db(self) -> None:
@@ -57,9 +60,48 @@ class BankLedger:
                         details TEXT
                     )
                 """)
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS account_balances (
+                        username TEXT PRIMARY KEY,
+                        balance REAL NOT NULL,
+                        updated_at TEXT NOT NULL
+                    )
+                """)
                 conn.commit()
         except Exception as ex:
             logger.exception("Failed to initialize SQLite bank ledger database at %s: %s", self.db_path, ex)
+            raise
+
+    def get_all_balances(self) -> Dict[str, float]:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT username, balance FROM account_balances")
+            return {row[0]: float(row[1]) for row in cursor.fetchall()}
+
+    def ensure_seed_balances(self, seed_balances: Dict[str, float]) -> Dict[str, float]:
+        now = datetime.now(timezone.utc).isoformat()
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            for username, balance in seed_balances.items():
+                cursor.execute(
+                    "INSERT OR IGNORE INTO account_balances (username, balance, updated_at) VALUES (?, ?, ?)",
+                    (username, float(balance), now),
+                )
+            conn.commit()
+            cursor.execute("SELECT username, balance FROM account_balances")
+            return {row[0]: float(row[1]) for row in cursor.fetchall()}
+
+    def reset_balances(self, seed_balances: Dict[str, float]) -> None:
+        now = datetime.now(timezone.utc).isoformat()
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM account_balances")
+            for username, balance in seed_balances.items():
+                cursor.execute(
+                    "INSERT INTO account_balances (username, balance, updated_at) VALUES (?, ?, ?)",
+                    (username, float(balance), now),
+                )
+            conn.commit()
 
     def record_transaction(
         self,
@@ -94,7 +136,7 @@ class BankLedger:
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.cursor()
                 cursor.execute("""
-                    INSERT OR REPLACE INTO ledger_transactions 
+                    INSERT OR REPLACE INTO ledger_transactions
                     (tx_id, timestamp, from_user, to_user, amount, currency, status, mismatch_rate, tau, threat_label, stage_s, details)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
@@ -105,6 +147,65 @@ class BankLedger:
                 conn.commit()
         except Exception as ex:
             logger.exception("Failed to record transaction %s into SQLite ledger: %s", tx_id, ex)
+            raise
+
+        return entry
+
+    def commit_transfer(
+        self,
+        tx_id: str,
+        from_user: str,
+        to_user: str,
+        amount: float,
+        from_balance: float,
+        to_balance: float,
+        mismatch_rate: float,
+        tau: float,
+        threat_label: str,
+        stage_s: int,
+        details: str = ""
+    ) -> LedgerEntry:
+        """Atomically persist both account balance updates and the COMMITTED ledger entry."""
+        timestamp = datetime.now(timezone.utc).isoformat()
+        entry = LedgerEntry(
+            tx_id=tx_id,
+            timestamp=timestamp,
+            from_user=from_user,
+            to_user=to_user,
+            amount=amount,
+            currency="INR",
+            status="COMMITTED",
+            mismatch_rate=round(mismatch_rate, 4),
+            tau=round(tau, 4),
+            threat_label=threat_label,
+            stage_s=stage_s,
+            details=details
+        )
+
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    INSERT OR REPLACE INTO ledger_transactions
+                    (tx_id, timestamp, from_user, to_user, amount, currency, status, mismatch_rate, tau, threat_label, stage_s, details)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    entry.tx_id, entry.timestamp, entry.from_user, entry.to_user,
+                    entry.amount, entry.currency, entry.status, entry.mismatch_rate,
+                    entry.tau, entry.threat_label, entry.stage_s, entry.details
+                ))
+                cursor.execute(
+                    "INSERT OR REPLACE INTO account_balances (username, balance, updated_at) VALUES (?, ?, ?)",
+                    (from_user, float(from_balance), timestamp),
+                )
+                cursor.execute(
+                    "INSERT OR REPLACE INTO account_balances (username, balance, updated_at) VALUES (?, ?, ?)",
+                    (to_user, float(to_balance), timestamp),
+                )
+                conn.commit()
+        except Exception as ex:
+            logger.exception("Failed to atomically commit transfer %s into SQLite ledger: %s", tx_id, ex)
+            raise
 
         return entry
 
@@ -114,7 +215,7 @@ class BankLedger:
                 conn.row_factory = sqlite3.Row
                 cursor = conn.cursor()
                 cursor.execute("""
-                    SELECT * FROM ledger_transactions 
+                    SELECT * FROM ledger_transactions
                     WHERE from_user = ? OR to_user = ?
                     ORDER BY timestamp DESC
                 """, (username, username))
@@ -130,7 +231,7 @@ class BankLedger:
                 conn.row_factory = sqlite3.Row
                 cursor = conn.cursor()
                 cursor.execute("""
-                    SELECT * FROM ledger_transactions 
+                    SELECT * FROM ledger_transactions
                     ORDER BY timestamp DESC
                     LIMIT ?
                 """, (limit,))
@@ -148,3 +249,4 @@ class BankLedger:
                 conn.commit()
         except Exception as ex:
             logger.exception("Failed to clear SQLite ledger: %s", ex)
+            raise

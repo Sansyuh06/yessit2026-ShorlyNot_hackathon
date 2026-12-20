@@ -11,7 +11,7 @@ start_bad_server() {
     local port="$1"
     local status_code="$2"
     local body="$3"
-    python3 -c "
+    "${PYTHON_BIN:-python3}" -c "
 import http.server, sys
 
 class H(http.server.BaseHTTPRequestHandler):

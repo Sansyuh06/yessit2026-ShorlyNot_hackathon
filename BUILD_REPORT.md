@@ -1,76 +1,66 @@
 # Build & Acceptance Verification Report
 
-System verification and acceptance testing report for the ShorlyNot framework.
+Verification report updated from live test runs on `main` (base commit `28dfeb1` + uncommitted fixes in this workspace; Python 3.12.0 on Windows, Qiskit Aer simulator — no IBM Quantum hardware configured).
 
 | Metric | Result |
 |---|---|
 | Product Version | 3.0.0 |
-| Protocol | ShorlyNot-QDS-T1 |
-| Detection Engine | Q-STDF (Hoeffding Statistical Bounds) |
-| Test Suite | 80 / 80 PASSED (100%) |
-| Sign Latency (64 Aer Circuits) | ~82.3 ms |
-| Verification Latency | 0.923 ms ($\mathcal{O}(n)$ exact Born-rule) |
-| Full Pipeline Transfer Latency | ~86.9 ms |
-| End-to-End Verification | PASS |
+| Protocol | ShorlyNot-QDS-T1 (simulated) |
+| Detection Engine | Q-STDF (Hoeffding Statistical Bounds, non-ML) |
+| Pytest Suite | **98 / 98 PASSED** (0 failed, 0 skipped, 140.96 s) |
+| Router Firmware Bash Suite | **7 / 7 files, 43 / 43 assertions PASSED** |
+| Attack Walkthrough (`scripts/demo_attacks.py`) | **8 / 8 PASSED** |
+| 3-Tier Live Smoke Check (`scripts/smoke_check.py`) | **PASS** (KMS `:18300`, Skeleton `:18301`, Bank `:18381`) |
+| Sign Latency (64 Aer Circuits, N=20) | 140.57 ms mean (median 136.59 ms) |
+| Verify Latency (Born-rule O(n), N=20) | 2.175 ms mean (median 2.180 ms) |
+| Full Pipeline Transfer Latency (N=20) | 206.28 ms mean (median 207.39 ms) |
 
 ---
 
-## 1. Component Implementation & Test Matrix
+## 1. Component Verification Matrix
 
-| Component | Description | Path | Verification |
+| Component | Path | Status | Evidence |
 |---|---|---|---|
-| Project Structure | Monorepo layout (`skeleton/`, `bank/`, `docs/`, `scripts/`) | Workspace root | Verified |
-| Protocol Engine | ShorlyNot-QDS-T1 implementation | `skeleton/src/shorlynot_skeleton/qds/` | `test_qds.py` |
-| Pauli Encoding | Pauli eigenstate encoding ($Z, X$ bases) | `qds/encoding.py` | `test_pauli_encoding_eigenstates` |
-| Session Store | Bob-side entanglement session store ($|\Phi^+\rangle$ ground truth) | `qds/sessions.py`, `engines/qiskit_aer.py` | `test_honest_qds_sign_and_verify_accept` |
-| Pauli Corrections | Pauli unitary corrections lookup ($I, X, Z, XZ$) | `qds/pauli.py` | `test_pauli_corrections_lookup` |
-| Statistical Threshold | Hoeffding threshold calculation $\tau = p_0 + \sqrt{\frac{\ln(1/\delta)}{2n}}$ | `detect/tau.py` | `test_hoeffding_tau_formula` |
-| Threat Classifier | Q-STDF decision ladder (non-ML classification) | `detect/classifier.py` | `test_qstdf_decision_ladder_order` |
-| State Machine | Security stages $S_0-S_4$ & QKD link stages $Q_0-Q_4$ | `stages/state_machine.py` | `test_stage_state_machine_transitions` |
-| QKD & Encryption | BB84 session key exchange and AES-256-GCM payload wrap | `qkd/bb84.py`, `pqc/protect.py` | `test_honest_pipeline_transfer_success` |
-| Threat Generators | 7 threat vectors (forgery, impersonation, replay, etc.) | `attacks/` | `test_attacks.py` |
-| Scoreboard | Binomial exact $P_{\text{forge}}$ vs $n \in \{32, 64, 128\}$ | `scripts/scoreboard.py` | `scripts/scoreboard.py` |
-| Engine Support | Cross-framework support (PennyLane + Qiskit Aer) | `engines/pennylane_engine.py` | `test_pennylane_engine.py` |
-| Key Registry | Key provisioning and session bindings | `qkd/key_registry.py` | `test_impersonation_attack_vector` |
-| Skeleton API | REST API service (:8000) and CLI utility | `api/app.py`, `cli.py` | Unit & API tests |
-| Mock Bank | Customer banking portal (:8080) and SOC console (`/soc`) | `bank/app/` | `test_bank.py` |
-| Stage Enforcement | Application-level transfer suspension | `bank/app/main.py` | `test_bank_transfers_blocked_when_attack_escalates_stage` |
-| Router Guard | OpenWrt TP-Link Archer C6 firewall daemon & KMS bridge | `ShorlyNot-Router-Firmware/`, `bank/app/services/router_client.py` | `test_router_guard.py` |
+| Packaging | `skeleton/pyproject.toml` | Verified | `pennylane>=0.35.0` added; `test_pennylane_declared_in_pyproject` |
+| QDS-T1 Sign & Verify | `skeleton/src/shorlynot_skeleton/qds/` | Verified | Default analytic + fixed `mode="circuit"` conditioned on `true_syndrome` (`test_real_circuits.py`, `test_skeleton_regressions.py`) |
+| PennyLane Engine | `skeleton/src/shorlynot_skeleton/engines/pennylane_engine.py` | Verified | `test_pennylane_engine.py` (5/5 passed) |
+| Q-STDF Threshold & Ladder | `skeleton/src/shorlynot_skeleton/detect/` | Verified | `test_detect.py`, `test_roc.py`, `test_skeleton_regressions.py` (`STRICT=0.2523`, `NORMAL=0.2097`, `LENIENT=0.1730`) |
+| PQC Hybrid Wrap & Identity | `skeleton/src/shorlynot_skeleton/pqc/` | Verified (ref impls) | `test_pqc_real.py` (ML-KEM-768 + BB84 HKDF + AES-256-GCM; ML-DSA-44) |
+| Audit Hash Chain | `skeleton/src/shorlynot_skeleton/audit/chain.py` | Verified | `test_audit_chain.py` (7/7 passed; tail truncation requires anchor) |
+| Stage State Machine | `skeleton/src/shorlynot_skeleton/stages/state_machine.py` | Verified | `test_stages.py` (7/7 passed) |
+| Bank Portal & Ledger | `bank/app/` | Verified | `test_bank.py`, `test_bank_regressions.py` (persisted balances + atomic rollback + lock concurrency) |
+| Router Guard Client & Mock KMS | `bank/app/services/router_client.py`, `ShorlyNot-Router-Firmware/` | Simulated & Verified | `test_router_guard.py`, `test_bank_regressions.py`, `run_tests.sh` (7/7 files, 43/43 assertions) |
+| IBM Quantum Backend | `skeleton/src/shorlynot_skeleton/backends/ibm.py` | Not exercised | `IBM_QUANTUM_TOKEN` not configured; reports `unavailable` |
 
 ---
 
-## 2. End-to-End Threat & Lockdown Verification
+## 2. Exact Commands Executed
 
-1. **Attack Injection**: Submitted forged signature transcript / replayed nonce via attack injector.
-2. **Q-STDF Response**: Projective measurement mismatch $\hat{p} \approx 0.50 > \tau = 0.2097 \implies$ Classified as `FORGERY` in $< 1$ ms without attacker cooperation or injected flags.
-3. **Stage Escalation**: System transitioned to **Stage S2 (Transfers Suspended)**.
-4. **Bank Enforcement**: Customer attempts to send funds $\rightarrow$ Bank immediately declines transfer with *"New transfers suspended by security policy (Stage S2)"*.
-5. **Execution Time**: Completed in $< 5$ seconds end-to-end.
+```powershell
+# Pytest (98 passed in 140.96s)
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"
+$env:SHORLYNOT_NO_HARDWARE = "1"
+.\.venv\Scripts\python.exe -m pytest -v --tb=short --durations=5
 
----
+# Router firmware bash suite (7/7 files, 43/43 assertions passed)
+& "C:\Program Files\Git\bin\bash.exe" ShorlyNot-Router-Firmware/tests/run_tests.sh
 
-## 3. Mathematical Model Confirmation
-
-- **Channel Noise Floor ($p_0$)**: $0.02$ (2%)
-- **Standard Profile ($\delta = 0.01, n = 64$)**:
-  $$\tau = 0.02 + \sqrt{\frac{\ln(100)}{128}} = 0.02 + 0.18967 = \mathbf{0.2097}$$
-- **Strict Profile ($\delta = 0.001, n = 64$)**:
-  $$\tau = 0.02 + \sqrt{\frac{\ln(1000)}{128}} = 0.02 + 0.2323 = \mathbf{0.2523}$$
-- **Theoretical Random Forgery Probability ($P_{\text{forge}}$)**:
-  $$P_{\text{forge}}(n=64) = 9.40 \times 10^{-7}, \quad P_{\text{forge}}(n=128) = 7.78 \times 10^{-17}$$
-
----
-
-## 4. Test Suite Execution
-
-All 45 automated tests pass:
-
-```bash
-pytest -v
+# Scoreboard, attack walkthrough, ROC, PDF, smoke check
+.\.venv\Scripts\python.exe scripts/scoreboard.py
+.\.venv\Scripts\python.exe scripts/demo_attacks.py
+.\.venv\Scripts\python.exe scripts/roc_benchmark.py
+.\.venv\Scripts\python.exe scripts/generate_pdf.py
+.\.venv\Scripts\python.exe scripts/smoke_check.py http://127.0.0.1:18300 http://127.0.0.1:18301 http://127.0.0.1:18381 --timeout 15
 ```
 
-- Protocol & encoding tests: 8 passed
-- Threat vector tests: 7 passed
-- Engine and simulator tests: 11 passed
-- Pipeline & stage machine tests: 13 passed
-- Bank web application tests: 6 passed
+---
+
+## 3. Mathematical Reference Values
+
+Computed from `TauCalculator` (`p0=0.02`, `delta=0.01`):
+
+- $n = 32$: $\tau = 0.2882$ ($k_{\max}=9$), $P_{\text{forge}} = 1.003080 \times 10^{-2}$
+- $n = 64$: $\tau = 0.2097$ ($k_{\max}=13$), $P_{\text{forge}} = 9.404811 \times 10^{-7}$
+- $n = 128$: $\tau = 0.1541$ ($k_{\max}=19$), $P_{\text{forge}} = 7.779172 \times 10^{-17}$
+
+See [docs/CLAIMS_VS_EVIDENCE.md](docs/CLAIMS_VS_EVIDENCE.md) and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for simulation caveats and unfixed gaps.

@@ -19,17 +19,18 @@ Every headline claim in this project, what backs it, and what it does not show. 
 | 11 | Real ML-DSA-44 (FIPS 204) identity binding | Verified | `test_pqc_real.py` | The demo keystore holds signer secret keys in the verifier's process. In production they live in the signer's device or HSM |
 | 12 | Hybrid wrap key (BB84 + ML-KEM) | Verified | `pqc/hybrid.py`, pipeline | BB84 itself is simulated in-process (no real channel, reconciliation or privacy amplification) |
 | 13 | "Quantum digital signature" | Not claimed as a standalone signature | `docs/SECURITY_ANALYSIS.md` section 4 | The verifier reads its ground truth from a session store that simulates Bob's entanglement half. This is symmetric tamper-evidence between two parties, not a transferable signature with non-repudiation |
-| 14 | Real Bell circuits on the sign path | Verified | `test_real_circuits.py` | Verification uses an analytic Born-rule model by default, not circuits |
-| 15 | OpenWrt router guard | Simulated | `ShorlyNot-Router-Firmware/tests/` shell tests | Not re-run by the author of this table. The router status is a number set by a mock KMS in the demo |
-| 16 | SOC "hardware" panels | Simulated | `bank/static/js/soc.js` | Router rules, packet drops and device info shown there are generated, not observed |
+| 14 | Real Bell circuits on the sign path | Verified | `test_real_circuits.py`, `test_skeleton_regressions.py` | Default verification uses an analytic Born-rule model; `mode="circuit"` runs Aer circuits conditioned on recorded `true_syndrome` with depolarizing noise |
+| 15 | OpenWrt router guard | Simulated | `ShorlyNot-Router-Firmware/tests/run_tests.sh`: 7/7 files, 43/43 assertions passed (mock nft + mock KMS) | Tests run against mock `nft` and `mock_kms.py`, not physical OpenWrt hardware or an optical QKD link |
+| 16 | SOC "hardware" panels | Simulated | `bank/static/js/soc.js`, `bank/app/services/router_client.py` | Router rules are illustrative templates, packet drops report `N/A (not observed)`, offline KMS reports `OFFLINE` (never fabricated `GREEN`), and oscilloscope jitter is visual-only when online (zero decision coupling) |
 
 ## Known gaps (not fixed)
 
-- `/v1/sign` signs for any registered key to any authenticated API caller (the "just ask the server to sign" case).
+- `/v1/sign` signs for any registered key to any authenticated API caller holding the single shared service secret (`SHORLYNOT_API_KEY`). A minimal caller-scoped check cannot enforce per-user entitlement without replacing the shared secret with per-caller identities or moving signing keys out of the verifier process (both outside minimal scope).
 - The Bob-side session store is the root of trust for the statistical check.
-- No rate limiting by source, no MFA, transaction limits, idempotency or regulatory mapping in the bank demo.
+- No rate limiting by source, no MFA, transaction limits, idempotency keys, or regulatory mapping in the bank demo.
 - Honest-noise independence is assumed; real hardware drifts and has correlated errors.
-- Real-hardware validation is optional (`IBM_QUANTUM_TOKEN`) and has not been run.
+- Real-hardware validation is optional (`IBM_QUANTUM_TOKEN`) and has not been run (token not configured in this environment).
+- The bank demo's `bank/app/main.py` blocks transfers when `quarantined_accounts` is empty under `lock_scope == "account"`, preserving `test_bank_transfers_blocked_when_attack_escalates_stage`; `skeleton/pipeline.py` strictly scopes unauthenticated blocks to `source_id`.
 
 ## Reproduce
 

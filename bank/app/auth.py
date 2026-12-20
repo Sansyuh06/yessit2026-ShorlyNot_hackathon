@@ -1,13 +1,18 @@
 """
 Session-based authentication and user management for the mock bank.
+Balances are optionally hydrated from and reset with the SQLite BankLedger so
+they remain consistent with persisted transaction history across restarts.
 """
 
 import hmac
 import time
 import uuid
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, TYPE_CHECKING
 from fastapi import Request
 from bank.app.seed import BankUser, get_default_seed_users
+
+if TYPE_CHECKING:
+    from bank.app.ledger import BankLedger
 
 
 class BankAuthManager:
@@ -17,9 +22,20 @@ class BankAuthManager:
 
     SESSION_MAX_AGE_SECONDS = 86400  # 24 hours
 
-    def __init__(self) -> None:
+    def __init__(self, ledger: Optional["BankLedger"] = None) -> None:
+        self._ledger = ledger
         self.users: Dict[str, BankUser] = get_default_seed_users()
         self.sessions: Dict[str, Dict[str, Any]] = {}  # token -> {"username": str, "created_at": float}
+        self.sync_balances_from_ledger()
+
+    def sync_balances_from_ledger(self) -> None:
+        if self._ledger is None:
+            return
+        seed_balances = {u: user.balance for u, user in self.users.items()}
+        stored = self._ledger.ensure_seed_balances(seed_balances)
+        for username, bal in stored.items():
+            if username in self.users:
+                self.users[username].balance = bal
 
     def authenticate(self, username: str, password: str) -> Optional[BankUser]:
         user = self.users.get(username)
@@ -55,4 +71,5 @@ class BankAuthManager:
     def reset_users(self) -> None:
         self.users = get_default_seed_users()
         self.sessions.clear()
-
+        if self._ledger is not None:
+            self._ledger.reset_balances({u: user.balance for u, user in self.users.items()})

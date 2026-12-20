@@ -239,11 +239,13 @@ class QdsT1Protocol:
                     else (0, 0)
                 )
                 if mode == "circuit":
-                    # Full hardware-in-the-loop Aer circuit execution
+                    # Full hardware-in-the-loop Aer circuit execution conditioned on recorded true_syndrome
                     measured_bit = engine.run_circuit_verification(
                         bit=b_exp,
                         basis=beta,
-                        provided_syndrome=prov_syn
+                        provided_syndrome=prov_syn,
+                        true_syndrome=true_syn,
+                        inject_noise=True,
                     )
                 else:
                     # Analytical Born-rule statevector verification (exact, O(n) complexity)

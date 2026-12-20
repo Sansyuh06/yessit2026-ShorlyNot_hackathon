@@ -19,6 +19,7 @@ import argparse
 import http.server
 import json
 import logging
+import math
 import os
 import hmac
 import threading
@@ -287,7 +288,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   </div>
 
   <div class="router-sync-box">
-    <div>Router Polling Endpoint: <code>http://192.168.1.123:8000/link_status</code></div>
+    <div>Router Polling Endpoint: <code id="pollingEndpointCode">/link_status</code></div>
     <div>Total Router Polls: <strong id="pollCount" style="color: #fff;">0</strong></div>
   </div>
 </div>
@@ -333,7 +334,7 @@ async function updateData() {
 }
 
 async function setScenario(status, qber) {
-  await fetch(`/set_qber/${qber}`);
+  await fetch(`/set_qber/${qber}`, { method: 'POST' });
   updateData();
 }
 
@@ -343,14 +344,15 @@ function toggleAutoDemo() {
   if (autoDemoActive) {
     btn.style.background = 'linear-gradient(135deg, #ef4444, #b91c1c)';
     btn.innerText = '⏹️ Stop Automated Demo';
-    fetch('/demo/start');
+    fetch('/demo/start', { method: 'POST' });
   } else {
     btn.style.background = 'linear-gradient(135deg, #2563eb, #1d4ed8)';
     btn.innerText = '⏱️ Start Automated Judge Demo (15s Cycles)';
-    fetch('/demo/stop');
+    fetch('/demo/stop', { method: 'POST' });
   }
 }
 
+document.getElementById('pollingEndpointCode').innerText = window.location.origin + '/link_status';
 setInterval(updateData, 1000);
 updateData();
 </script>
@@ -388,6 +390,8 @@ class MockKMSHandler(http.server.BaseHTTPRequestHandler):
         if path.startswith("/set_qber/"):
             try:
                 val = float(path.split("/set_qber/")[1])
+                if not math.isfinite(val) or val < 0.0 or val > 100.0:
+                    raise ValueError("QBER must be a finite percentage in [0, 100]")
                 with SERVER_STATE["lock"]:
                     SERVER_STATE["qber"] = val
                     if val < 4.0:
@@ -464,6 +468,9 @@ class MockKMSHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(data)
             return
 
+        if path == "/health":
+            response = {"status": "ok"}
+
         elif path == "/link_status":
             with SERVER_STATE["lock"]:
                 SERVER_STATE["polls"] += 1
@@ -528,15 +535,23 @@ def auto_demo_worker():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="ShorlyNot QKD KMS Simulator")
     parser.add_argument("--port", type=int, default=8000, help="Port to listen on (default 8000)")
+    parser.add_argument("--initial-status", choices=["GREEN", "YELLOW", "RED"], default="GREEN", help="Initial link status (default GREEN)")
     parser.add_argument("--demo", action="store_true", help="Start immediately in auto-demo cycle mode")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
+    initial_defaults = {
+        "GREEN": (1.4, 2420),
+        "YELLOW": (6.8, 1100),
+        "RED": (16.5, 0),
+    }
+    init_qber, init_rate = initial_defaults[args.initial_status]
+
     SERVER_STATE = {
-        "status": "GREEN",
-        "qber": 1.4,
-        "key_rate": 2420,
+        "status": args.initial_status,
+        "qber": init_qber,
+        "key_rate": init_rate,
         "polls": 0,
         "transitions": [],
         "start_time": time.time(),
@@ -554,7 +569,7 @@ if __name__ == "__main__":
     logging.info(f"===============================================================")
     logging.info(f" ShorlyNot QKD KMS Server Live on port {args.port}")
     logging.info(f" Web Dashboard: http://localhost:{args.port}/")
-    logging.info(f" Router URL   : http://192.168.1.123:{args.port}/link_status")
+    logging.info(f" Router URL   : http://127.0.0.1:{args.port}/link_status (LAN IP varies by host)")
     logging.info(f"===============================================================")
 
     try:

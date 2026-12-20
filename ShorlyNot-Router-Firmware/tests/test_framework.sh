@@ -151,10 +151,21 @@ teardown() {
 # KMS helpers
 # =============================================================================
 
+detect_python() {
+    if command -v python3 >/dev/null 2>&1 && python3 -c "import sys" >/dev/null 2>&1; then
+        echo "python3"
+    elif command -v python >/dev/null 2>&1 && python -c "import sys" >/dev/null 2>&1; then
+        echo "python"
+    else
+        echo "python3"
+    fi
+}
+PYTHON_BIN="$(detect_python)"
+
 start_mock_kms() {
     local port="$1"
     local initial_status="${2:-GREEN}"
-    python3 "$KMS_SCRIPT" --port "$port" --initial-status "$initial_status" \
+    "$PYTHON_BIN" "$KMS_SCRIPT" --port "$port" --initial-status "$initial_status" \
         > "$MOCK_DIR/kms.log" 2>&1 &
     PIDS_TO_KILL+=($!)
     # Wait for KMS to be ready
@@ -173,7 +184,7 @@ start_mock_kms() {
 set_kms_status() {
     local port="$1"
     local status="$2"
-    curl -sf "http://127.0.0.1:$port/set/$status" >/dev/null 2>&1
+    curl -sf -X POST "http://127.0.0.1:$port/set/$status" >/dev/null 2>&1
 }
 
 get_kms_status() {

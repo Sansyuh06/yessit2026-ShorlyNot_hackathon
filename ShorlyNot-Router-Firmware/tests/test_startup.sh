@@ -46,18 +46,31 @@ if [ -f "$MOCK_DIR/guard.state" ]; then
 fi
 teardown
 
-# T4: Clean shutdown (SIGTERM) removes DROP rule
-echo "T4: Clean shutdown removes DROP rule"
+# T4: Clean shutdown (SIGTERM) preserves DROP rule under fail-action=block (fail-secure)
+echo "T4: Clean shutdown keeps DROP rule when fail-action=block"
 setup
 start_mock_kms $PORT "RED"
-start_guard "http://127.0.0.1:$PORT" --poll-interval 1 --relay-port 8765
+start_guard "http://127.0.0.1:$PORT" --poll-interval 1 --relay-port 8765 --fail-action block
 wait_for_poll 3
 assert_file_contains "$IPTABLES_RULES" "DROP" "DROP rule present under RED"
-# Send SIGTERM (graceful shutdown)
+# Send SIGTERM (graceful shutdown under fail-secure policy)
 guard_pid="${PIDS_TO_KILL[1]}"
 kill -TERM "$guard_pid" 2>/dev/null
 wait_for_poll 2
-assert_file_not_contains "$IPTABLES_RULES" "DROP" "DROP rule removed on clean shutdown"
+assert_file_contains "$IPTABLES_RULES" "DROP" "DROP rule kept active on clean shutdown (fail-action=block)"
+teardown
+
+# T4b: Clean shutdown (SIGTERM) removes DROP rule when fail-action=allow
+echo "T4b: Clean shutdown removes DROP rule when fail-action=allow"
+setup
+start_mock_kms $PORT "RED"
+start_guard "http://127.0.0.1:$PORT" --poll-interval 1 --relay-port 8765 --fail-action allow
+wait_for_poll 3
+assert_file_contains "$IPTABLES_RULES" "DROP" "DROP rule present under RED (fail-action=allow)"
+guard_pid="${PIDS_TO_KILL[1]}"
+kill -TERM "$guard_pid" 2>/dev/null
+wait_for_poll 2
+assert_file_not_contains "$IPTABLES_RULES" "DROP" "DROP rule removed on clean shutdown (fail-action=allow)"
 teardown
 
 # T5: Guard can restart cleanly after ungraceful kill
