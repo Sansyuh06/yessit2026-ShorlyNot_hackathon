@@ -183,26 +183,39 @@ class BankLedger:
         )
 
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with sqlite3.connect(self.db_path, timeout=30.0, isolation_level=None) as conn:
                 cursor = conn.cursor()
-                cursor.execute("""
-                    INSERT OR REPLACE INTO ledger_transactions
-                    (tx_id, timestamp, from_user, to_user, amount, currency, status, mismatch_rate, tau, threat_label, stage_s, details)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    entry.tx_id, entry.timestamp, entry.from_user, entry.to_user,
-                    entry.amount, entry.currency, entry.status, entry.mismatch_rate,
-                    entry.tau, entry.threat_label, entry.stage_s, entry.details
-                ))
-                cursor.execute(
-                    "INSERT OR REPLACE INTO account_balances (username, balance, updated_at) VALUES (?, ?, ?)",
-                    (from_user, float(from_balance), timestamp),
-                )
-                cursor.execute(
-                    "INSERT OR REPLACE INTO account_balances (username, balance, updated_at) VALUES (?, ?, ?)",
-                    (to_user, float(to_balance), timestamp),
-                )
-                conn.commit()
+                cursor.execute("BEGIN IMMEDIATE")
+                try:
+                    cursor.execute(
+                        "UPDATE account_balances SET balance = balance - ?, updated_at = ? WHERE username = ? AND balance >= ?",
+                        (float(amount), timestamp, from_user, float(amount)),
+                    )
+                    if cursor.rowcount == 0:
+                        raise ValueError(f"Insufficient funds in persisted balance for '{from_user}'.")
+
+                    cursor.execute(
+                        "UPDATE account_balances SET balance = balance + ?, updated_at = ? WHERE username = ?",
+                        (float(amount), timestamp, to_user),
+                    )
+                    if cursor.rowcount == 0:
+                        raise ValueError(f"Recipient '{to_user}' not found in persisted balances.")
+
+                    cursor.execute("""
+                        INSERT OR REPLACE INTO ledger_transactions
+                        (tx_id, timestamp, from_user, to_user, amount, currency, status, mismatch_rate, tau, threat_label, stage_s, details)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        entry.tx_id, entry.timestamp, entry.from_user, entry.to_user,
+                        entry.amount, entry.currency, entry.status, entry.mismatch_rate,
+                        entry.tau, entry.threat_label, entry.stage_s, entry.details
+                    ))
+                    conn.commit()
+                except Exception:
+                    conn.rollback()
+                    raise
+        except ValueError:
+            raise
         except Exception as ex:
             logger.exception("Failed to atomically commit transfer %s into SQLite ledger: %s", tx_id, ex)
             raise

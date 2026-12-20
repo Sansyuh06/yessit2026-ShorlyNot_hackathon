@@ -379,6 +379,20 @@ def handle_transfer(
                     stage_s=result.stage_s.value,
                     details=f"Transfer ₹{amount:,.2f} to {to_user} committed to ledger."
                 )
+            except ValueError as bal_err:
+                user.balance += amount
+                recipient.balance -= amount
+                return templates.TemplateResponse(
+                    request=request,
+                    name="transfer.html",
+                    context={
+                        "current_user": user,
+                        "stage_state": updated_stage_state,
+                        "active_tab": "transfer",
+                        "error": f"Insufficient funds during execution: {bal_err}",
+                        "success": None
+                    }
+                )
             except Exception as db_err:
                 # Rollback in-memory balances immediately on ledger write error
                 user.balance += amount
