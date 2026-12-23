@@ -140,18 +140,18 @@ document.addEventListener('DOMContentLoaded', () => {
       initAudio();
       audioEnabled = !audioEnabled;
       if (audioEnabled) {
-        audioIcon.textContent = '🔊';
+        if (audioIcon) audioIcon.textContent = '';
         audioText.textContent = 'AUDIO: ON';
-        audioToggleBtn.style.borderColor = 'var(--soc-accent)';
-        audioToggleBtn.style.color = 'var(--soc-accent)';
-        showToast('Cyber Sound FX Enabled');
+        audioToggleBtn.style.borderColor = '#35B47D';
+        audioToggleBtn.style.color = '#7CDAB0';
+        showToast('Audio alerts enabled');
         playShieldChime();
       } else {
-        audioIcon.textContent = '🔇';
+        if (audioIcon) audioIcon.textContent = '';
         audioText.textContent = 'AUDIO: OFF';
         audioToggleBtn.style.borderColor = '';
         audioToggleBtn.style.color = '';
-        showToast('Audio Muted');
+        showToast('Audio muted');
       }
     });
   }
@@ -187,20 +187,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const w = oscCanvas.width;
     const h = oscCanvas.height;
 
-    // Clear
-    oscCtx.fillStyle = '#050811';
+    // Clear with dark navy chart ground
+    oscCtx.fillStyle = '#0D1420';
     oscCtx.fillRect(0, 0, w, h);
 
-    // Draw grid
-    oscCtx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+    // Draw subtle gridlines
+    oscCtx.strokeStyle = '#1E2A3D';
     oscCtx.lineWidth = 1;
-    for (let x = 0; x < w; x += 40) {
+    for (let x = 0; x < w; x += 48) {
       oscCtx.beginPath();
       oscCtx.moveTo(x, 0);
       oscCtx.lineTo(x, h);
       oscCtx.stroke();
     }
-    for (let y = 0; y < h; y += 25) {
+    for (let y = 0; y < h; y += 34) {
       oscCtx.beginPath();
       oscCtx.moveTo(0, y);
       oscCtx.lineTo(w, y);
@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Cutoff Threshold Line at 11% (relative to 22% max scale)
     const cutoffY = h - (11.0 / 22.0) * h;
-    oscCtx.strokeStyle = 'rgba(255, 0, 85, 0.4)';
+    oscCtx.strokeStyle = 'rgba(228, 108, 112, 0.7)';
     oscCtx.setLineDash([4, 4]);
     oscCtx.beginPath();
     oscCtx.moveTo(0, cutoffY);
@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Warning Line at 4%
     const warnY = h - (4.0 / 22.0) * h;
-    oscCtx.strokeStyle = 'rgba(245, 158, 11, 0.3)';
+    oscCtx.strokeStyle = 'rgba(228, 170, 82, 0.5)';
     oscCtx.setLineDash([2, 4]);
     oscCtx.beginPath();
     oscCtx.moveTo(0, warnY);
@@ -229,40 +229,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const stepX = w / (maxHistoryPoints - 1);
 
-    // 1. Draw Mismatch Rate Curve (cyan)
-    oscCtx.strokeStyle = '#38bdf8';
+    // 1. Mismatch Rate Curve (accent blue)
+    oscCtx.strokeStyle = '#6095E7';
     oscCtx.lineWidth = 2;
     oscCtx.beginPath();
     for (let i = 0; i < oscHistory.length; i++) {
       const x = i * stepX;
-      // scale mismatch from 0 to 0.60
       const normMismatch = Math.min(1.0, oscHistory[i].mismatch / 0.60);
-      const y = h - (normMismatch * (h - 10)) - 5;
+      const y = h - (normMismatch * (h - 12)) - 6;
       if (i === 0) oscCtx.moveTo(x, y);
       else oscCtx.lineTo(x, y);
     }
     oscCtx.stroke();
 
-    // 2. Draw QBER Curve (green if clean, yellow if drift, red if attack)
+    // 2. QBER Curve (restrained semantic severity — zero glow)
     const lastQber = oscHistory[oscHistory.length - 1].qber;
-    let strokeCol = '#34d399';
-    if (lastQber >= 11.0) strokeCol = '#ef4444';
-    else if (lastQber >= 4.0) strokeCol = '#fbbf24';
+    let strokeCol = '#35B47D';
+    if (currentRouterStatus === 'OFFLINE') strokeCol = '#6F8098';
+    else if (lastQber >= 11.0) strokeCol = '#E46C70';
+    else if (lastQber >= 4.0) strokeCol = '#E4AA52';
 
     oscCtx.strokeStyle = strokeCol;
-    oscCtx.lineWidth = 2.5;
-    oscCtx.shadowColor = strokeCol;
-    oscCtx.shadowBlur = 8;
+    oscCtx.lineWidth = 2.25;
+    oscCtx.shadowBlur = 0;
     oscCtx.beginPath();
     for (let i = 0; i < oscHistory.length; i++) {
       const x = i * stepX;
       const normQber = Math.min(1.0, oscHistory[i].qber / 22.0);
-      const y = h - (normQber * (h - 10)) - 5;
+      const y = h - (normQber * (h - 12)) - 6;
       if (i === 0) oscCtx.moveTo(x, y);
       else oscCtx.lineTo(x, y);
     }
     oscCtx.stroke();
-    oscCtx.shadowBlur = 0;
   }
 
   function pushOscData(qber, mismatch, tau) {
@@ -295,32 +293,32 @@ document.addEventListener('DOMContentLoaded', () => {
       linkRouterKms.setAttribute('class', 'topo-link topo-link-red');
       if (packet2) packet2.setAttribute('class', 'packet packet-red');
       if (nodeEveCircle) {
-        nodeEveCircle.style.stroke = '#ef4444';
-        nodeEveCircle.style.filter = 'drop-shadow(0 0 12px #ef4444)';
+        nodeEveCircle.style.stroke = '#E46C70';
+        nodeEveCircle.style.filter = 'none';
       }
       if (linkEveQkd) linkEveQkd.classList.add('active');
       if (nodeRouterCircle) {
-        nodeRouterCircle.style.stroke = '#ef4444';
-        nodeRouterCircle.style.filter = 'drop-shadow(0 0 10px #ef4444)';
+        nodeRouterCircle.style.stroke = '#E46C70';
+        nodeRouterCircle.style.filter = 'none';
       }
     } else if (status === 'YELLOW') {
       linkRouterKms.setAttribute('class', 'topo-link topo-link-yellow');
       if (packet2) packet2.setAttribute('class', 'packet packet-green');
       if (linkEveQkd) linkEveQkd.classList.remove('active');
       if (nodeRouterCircle) {
-        nodeRouterCircle.style.stroke = '#f59e0b';
-        nodeRouterCircle.style.filter = 'drop-shadow(0 0 8px #f59e0b)';
+        nodeRouterCircle.style.stroke = '#E4AA52';
+        nodeRouterCircle.style.filter = 'none';
       }
     } else if (status === 'OFFLINE') {
       linkRouterKms.setAttribute('class', 'topo-link');
       if (packet2) packet2.setAttribute('class', 'packet');
       if (linkEveQkd) linkEveQkd.classList.remove('active');
       if (nodeEveCircle) {
-        nodeEveCircle.style.stroke = '#64748b';
+        nodeEveCircle.style.stroke = '#374963';
         nodeEveCircle.style.filter = '';
       }
       if (nodeRouterCircle) {
-        nodeRouterCircle.style.stroke = '#64748b';
+        nodeRouterCircle.style.stroke = '#374963';
         nodeRouterCircle.style.filter = '';
       }
     } else {
@@ -332,8 +330,8 @@ document.addEventListener('DOMContentLoaded', () => {
         nodeEveCircle.style.filter = '';
       }
       if (nodeRouterCircle) {
-        nodeRouterCircle.style.stroke = '#10b981';
-        nodeRouterCircle.style.filter = 'drop-shadow(0 0 8px #10b981)';
+        nodeRouterCircle.style.stroke = '#35B47D';
+        nodeRouterCircle.style.filter = 'none';
       }
     }
   }
@@ -341,24 +339,24 @@ document.addEventListener('DOMContentLoaded', () => {
   // Node Click Handlers for Live Inspection
   const topoNodes = {
     'node-alice': {
-      title: '🖥️ Alice (Client Node)',
-      desc: 'IP: 192.168.1.100<br>Role: Quantum Signer (Profile T1)<br>Key Pair: alice-key-1 (Kyber/Dilithium + QDS)<br>Status: Connected'
+      title: 'Alice (Client Node)',
+      desc: 'IP: 192.168.1.100<br>Role: Quantum Signer (Profile T1)<br>Key Pair: alice-key-1 (ML-DSA-44 + QDS)<br>Status: Connected'
     },
     'node-router': {
-      title: '🛡️ OpenWrt Archer C6 Guard',
-      desc: () => `IP: 192.168.1.1<br>Firewall: fw4 (nftables)<br>State: <strong>${currentRouterStatus}</strong><br>Relay Port 8765: ${currentRouterStatus === 'RED' ? '<span style="color:#ef4444">DROPPING</span>' : '<span style="color:#34d399">FORWARDING</span>'}`
+      title: 'OpenWrt Archer C6 Guard',
+      desc: () => `IP: 192.168.1.1<br>Firewall: fw4 (nftables template)<br>State: <strong>${currentRouterStatus}</strong><br>Relay Port 8765: ${currentRouterStatus === 'RED' ? '<span style="color:#E46C70">DROPPING</span>' : currentRouterStatus === 'OFFLINE' ? '<span style="color:#96A5B9">OFFLINE</span>' : '<span style="color:#35B47D">FORWARDING</span>'}`
     },
     'node-kms': {
-      title: '⚛️ QKD Key Management Server',
-      desc: () => `URL: http://192.168.1.2:8000<br>Status: <strong>${currentRouterStatus}</strong><br>Current QBER: ${currentQber.toFixed(1)}%<br>Key Gen Rate: ${currentKeyRate.toLocaleString()} bps`
+      title: 'QKD Key Management Server (Simulated)',
+      desc: () => `URL: http://192.168.1.2:8000<br>Status: <strong>${currentRouterStatus}</strong><br>Current QBER: ${currentRouterStatus === 'OFFLINE' ? 'N/A' : currentQber.toFixed(1) + '%'}<br>Key Gen Rate: ${currentRouterStatus === 'OFFLINE' ? 'N/A' : currentKeyRate.toLocaleString() + ' bps'}`
     },
     'node-bank': {
-      title: '🏦 ShorlyNot Bank Core Ledger',
-      desc: 'Port: 8081 (FastAPI)<br>Double-entry quantum ledger<br>Enforces Stage S0 - S4 locks'
+      title: 'ShorlyNot Bank Core Ledger',
+      desc: 'Port: 8081 (FastAPI)<br>SQLite ledger &amp; balances<br>Enforces Stage S0 - S4 locks'
     },
     'node-eve': {
-      title: '🕵️ Eve (Quantum Eavesdropper)',
-      desc: () => `Threat State: ${currentRouterStatus === 'RED' ? '<span style="color:#ef4444">ACTIVE INTERCEPTION</span>' : 'Passive Monitoring'}<br>Detection Bound: BB84 QBER ≥ 11.0%`
+      title: 'Eve (Simulated Adversary)',
+      desc: () => `Threat State: ${currentRouterStatus === 'RED' ? '<span style="color:#E46C70">ACTIVE INTERCEPTION</span>' : 'Passive Monitoring'}<br>Detection Bound: BB84 QBER >= 11.0%`
     }
   };
 
@@ -452,87 +450,87 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (status === 'OFFLINE') {
-        if (routerStatusDot) routerStatusDot.style.backgroundColor = '#64748b';
+        if (routerStatusDot) routerStatusDot.style.backgroundColor = '#6F8098';
         if (routerModeBadge) {
-          routerModeBadge.textContent = 'STATUS: OFFLINE (KMS Unreachable)';
-          routerModeBadge.style.color = '#94a3b8';
-          routerModeBadge.style.borderColor = 'rgba(148, 163, 184, 0.4)';
-          routerModeBadge.style.background = 'rgba(148, 163, 184, 0.12)';
+          routerModeBadge.textContent = 'OFFLINE';
+          routerModeBadge.style.color = '#96A5B9';
+          routerModeBadge.style.borderColor = '#374963';
+          routerModeBadge.style.background = '#1A2738';
         }
-        if (socRemoteStateElem) socRemoteStateElem.style.color = '#94a3b8';
-        if (routerQberVal) routerQberVal.style.color = '#94a3b8';
-        if (routerActionVal) routerActionVal.style.color = '#94a3b8';
+        if (socRemoteStateElem) socRemoteStateElem.style.color = '#96A5B9';
+        if (routerQberVal) routerQberVal.style.color = '#96A5B9';
+        if (routerActionVal) routerActionVal.style.color = '#96A5B9';
         if (routerQberStatusText) {
-          routerQberStatusText.textContent = 'KMS OFFLINE — NO LIVE QBER';
-          routerQberStatusText.style.color = '#94a3b8';
+          routerQberStatusText.textContent = 'KMS OFFLINE';
+          routerQberStatusText.style.color = '#96A5B9';
         }
-        if (stripQkdDot) stripQkdDot.style.backgroundColor = '#64748b';
+        if (stripQkdDot) stripQkdDot.style.backgroundColor = '#6F8098';
         if (stripQkdText) {
-          stripQkdText.textContent = 'OFFLINE (KMS Unreachable)';
-          stripQkdText.style.color = '#94a3b8';
+          stripQkdText.textContent = 'OFFLINE';
+          stripQkdText.style.color = '#96A5B9';
         }
       } else if (status === 'GREEN') {
-        if (routerStatusDot) routerStatusDot.style.backgroundColor = 'var(--soc-green)';
+        if (routerStatusDot) routerStatusDot.style.backgroundColor = '#35B47D';
         if (routerModeBadge) {
           const simLabel = data.simulated ? ' [SIM]' : '';
-          routerModeBadge.textContent = `STATUS: GREEN${simLabel} (${data.physical_router_ip || '192.168.1.1'}: ${remoteState})`;
-          routerModeBadge.style.color = 'var(--soc-green)';
-          routerModeBadge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-          routerModeBadge.style.background = 'rgba(16, 185, 129, 0.15)';
+          routerModeBadge.textContent = `ONLINE${simLabel} (${remoteState})`;
+          routerModeBadge.style.color = '#7CDAB0';
+          routerModeBadge.style.borderColor = 'rgba(53, 180, 125, 0.4)';
+          routerModeBadge.style.background = 'rgba(53, 180, 125, 0.14)';
         }
-        if (socRemoteStateElem) socRemoteStateElem.style.color = '#34d399';
-        if (routerQberVal) routerQberVal.style.color = '#34d399';
-        if (routerActionVal) routerActionVal.style.color = '#34d399';
+        if (socRemoteStateElem) socRemoteStateElem.style.color = '#35B47D';
+        if (routerQberVal) routerQberVal.style.color = '#35B47D';
+        if (routerActionVal) routerActionVal.style.color = '#35B47D';
         if (routerQberStatusText) {
-          routerQberStatusText.textContent = 'CHANNEL CLEAN (< 4.0%)';
-          routerQberStatusText.style.color = '#34d399';
+          routerQberStatusText.textContent = 'Healthy (< 4.0%)';
+          routerQberStatusText.style.color = '#35B47D';
         }
-        if (stripQkdDot) stripQkdDot.style.backgroundColor = 'var(--soc-green)';
+        if (stripQkdDot) stripQkdDot.style.backgroundColor = '#35B47D';
         if (stripQkdText) {
-          stripQkdText.textContent = `GREEN (${qber.toFixed(1)}% QBER)`;
-          stripQkdText.style.color = '#34d399';
+          stripQkdText.textContent = `GREEN (${qber.toFixed(1)}%)`;
+          stripQkdText.style.color = '#35B47D';
         }
       } else if (status === 'YELLOW') {
-        if (routerStatusDot) routerStatusDot.style.backgroundColor = 'var(--soc-yellow)';
+        if (routerStatusDot) routerStatusDot.style.backgroundColor = '#E4AA52';
         if (routerModeBadge) {
           const simLabel = data.simulated ? ' [SIM]' : '';
-          routerModeBadge.textContent = `STATUS: YELLOW${simLabel} (${data.physical_router_ip || '192.168.1.1'}: ${remoteState})`;
-          routerModeBadge.style.color = 'var(--soc-yellow)';
-          routerModeBadge.style.borderColor = 'rgba(245, 158, 11, 0.4)';
-          routerModeBadge.style.background = 'rgba(245, 158, 11, 0.15)';
+          routerModeBadge.textContent = `WARNING${simLabel} (${remoteState})`;
+          routerModeBadge.style.color = '#F0CA8C';
+          routerModeBadge.style.borderColor = 'rgba(228, 170, 82, 0.4)';
+          routerModeBadge.style.background = 'rgba(228, 170, 82, 0.14)';
         }
-        if (socRemoteStateElem) socRemoteStateElem.style.color = '#fbbf24';
-        if (routerQberVal) routerQberVal.style.color = '#fbbf24';
-        if (routerActionVal) routerActionVal.style.color = '#fbbf24';
+        if (socRemoteStateElem) socRemoteStateElem.style.color = '#E4AA52';
+        if (routerQberVal) routerQberVal.style.color = '#E4AA52';
+        if (routerActionVal) routerActionVal.style.color = '#E4AA52';
         if (routerQberStatusText) {
-          routerQberStatusText.textContent = 'OPTICAL NOISE DRIFT (4 - 11%)';
-          routerQberStatusText.style.color = '#fbbf24';
+          routerQberStatusText.textContent = 'Optical drift (4 - 11%)';
+          routerQberStatusText.style.color = '#E4AA52';
         }
-        if (stripQkdDot) stripQkdDot.style.backgroundColor = 'var(--soc-yellow)';
+        if (stripQkdDot) stripQkdDot.style.backgroundColor = '#E4AA52';
         if (stripQkdText) {
-          stripQkdText.textContent = `YELLOW (${qber.toFixed(1)}% QBER)`;
-          stripQkdText.style.color = '#fbbf24';
+          stripQkdText.textContent = `YELLOW (${qber.toFixed(1)}%)`;
+          stripQkdText.style.color = '#E4AA52';
         }
       } else { // RED
-        if (routerStatusDot) routerStatusDot.style.backgroundColor = 'var(--soc-red)';
+        if (routerStatusDot) routerStatusDot.style.backgroundColor = '#E46C70';
         if (routerModeBadge) {
           const simLabel = data.simulated ? ' [SIM]' : '';
-          routerModeBadge.textContent = `STATUS: RED${simLabel} (${data.physical_router_ip || '192.168.1.1'}: ${remoteState})`;
-          routerModeBadge.style.color = 'var(--soc-red)';
-          routerModeBadge.style.borderColor = 'rgba(239, 68, 68, 0.4)';
-          routerModeBadge.style.background = 'rgba(239, 68, 68, 0.15)';
+          routerModeBadge.textContent = `BLOCKED${simLabel} (${remoteState})`;
+          routerModeBadge.style.color = '#F5B5B7';
+          routerModeBadge.style.borderColor = 'rgba(228, 108, 112, 0.45)';
+          routerModeBadge.style.background = 'rgba(228, 108, 112, 0.14)';
         }
-        if (socRemoteStateElem) socRemoteStateElem.style.color = '#f87171';
-        if (routerQberVal) routerQberVal.style.color = '#f87171';
-        if (routerActionVal) routerActionVal.style.color = '#f87171';
+        if (socRemoteStateElem) socRemoteStateElem.style.color = '#E46C70';
+        if (routerQberVal) routerQberVal.style.color = '#E46C70';
+        if (routerActionVal) routerActionVal.style.color = '#E46C70';
         if (routerQberStatusText) {
-          routerQberStatusText.textContent = 'EAVESDROPPER INTERCEPTED (≥ 11.0%)';
-          routerQberStatusText.style.color = '#f87171';
+          routerQberStatusText.textContent = 'Cutoff exceeded (>= 11%)';
+          routerQberStatusText.style.color = '#E46C70';
         }
-        if (stripQkdDot) stripQkdDot.style.backgroundColor = 'var(--soc-red)';
+        if (stripQkdDot) stripQkdDot.style.backgroundColor = '#E46C70';
         if (stripQkdText) {
-          stripQkdText.textContent = `RED (${qber.toFixed(1)}% QBER - BLOCKED)`;
-          stripQkdText.style.color = '#f87171';
+          stripQkdText.textContent = `RED (${qber.toFixed(1)}%)`;
+          stripQkdText.style.color = '#E46C70';
         }
       }
 
@@ -618,14 +616,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (stripThreatPosture) {
         if (s >= 4 || currentRouterStatus === 'RED') {
-          stripThreatPosture.textContent = `CRITICAL LOCKDOWN (S${s})`;
-          stripThreatPosture.style.color = '#ef4444';
+          stripThreatPosture.textContent = `LOCKED (S${s})`;
+          stripThreatPosture.style.color = '#E46C70';
         } else if (s > 0 || currentRouterStatus === 'YELLOW') {
-          stripThreatPosture.textContent = `THREAT ELEVATED (S${s})`;
-          stripThreatPosture.style.color = '#fbbf24';
+          stripThreatPosture.textContent = `WARNING (S${s})`;
+          stripThreatPosture.style.color = '#E4AA52';
         } else {
-          stripThreatPosture.textContent = `DEFENSES ACTIVE (S0)`;
-          stripThreatPosture.style.color = '#34d399';
+          stripThreatPosture.textContent = `ACTIVE (S0)`;
+          stripThreatPosture.style.color = '#35B47D';
         }
       }
 
@@ -684,6 +682,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderFilteredFeed(events) {
     cachedEvents = events;
     if (!feedBodyElem) return;
+    const scrollBox = document.getElementById('feed-scroll-container');
+    const prevScrollTop = scrollBox ? scrollBox.scrollTop : 0;
 
     let filtered = events.filter(e => {
       const matchTag = (activeFilterTag === 'ALL')
@@ -697,7 +697,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (filtered.length === 0) {
-      feedBodyElem.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:1.5rem;">No matching event records in stream.</td></tr>`;
+      feedBodyElem.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#96A5B9; padding:2rem;">No matching event records.</td></tr>`;
       return;
     }
 
@@ -714,10 +714,12 @@ document.addEventListener('DOMContentLoaded', () => {
           <td>${e.mismatch_rate.toFixed(4)}</td>
           <td>${e.tau.toFixed(4)}</td>
           <td>${escapeHtml(e.actor || 'system')}</td>
-          <td><button type="button" class="btn-inspect-event">🔍 Inspect</button></td>
+          <td><button type="button" class="btn-inspect-event">Inspect</button></td>
         </tr>
       `;
     }).join('');
+
+    if (scrollBox) scrollBox.scrollTop = prevScrollTop;
 
     // Attach click listeners for Inspect
     feedBodyElem.querySelectorAll('.clickable-event').forEach(row => {
@@ -749,25 +751,23 @@ document.addEventListener('DOMContentLoaded', () => {
     activeEventForModal = ev;
     const isThreat = ev.threat_label !== 'OK';
     modalContent.innerHTML = `
-      <div style="margin-bottom:0.75rem;">
-        <span style="font-size:0.7rem; color:var(--soc-text-dim); text-transform:uppercase;">INCIDENT VERDICT:</span><br>
-        <strong style="font-size:1.1rem; color:${isThreat ? '#f87171' : '#34d399'};">${escapeHtml(ev.threat_label)}</strong>
+      <div style="margin-bottom:14px;">
+        <span style="font-size:11px; color:#96A5B9; text-transform:uppercase; font-weight:600; letter-spacing:0.04em;">Event summary</span><br>
+        <strong style="font-size:18px; color:${isThreat ? '#E46C70' : '#35B47D'};">${escapeHtml(ev.threat_label)}</strong>
       </div>
-      <table class="params-table" style="margin-bottom:1rem;">
+      <table class="params-table" style="margin-bottom:14px;">
         <tr><td>Timestamp</td><td>${escapeHtml(ev.timestamp)}</td></tr>
         <tr><td>Actor / Target</td><td>${escapeHtml(ev.actor || 'system')}</td></tr>
-        <tr><td>Cryptographic Stage</td><td>Stage S${ev.stage_s} (QKD Link Q${ev.stage_q})</td></tr>
-        <tr><td>Observed Mismatch Rate (p̂)</td><td style="color:${ev.mismatch_rate > ev.tau ? '#ff0055' : '#38bdf8'}">${ev.mismatch_rate.toFixed(4)}</td></tr>
-        <tr><td>Hoeffding Bound (τ)</td><td>${ev.tau.toFixed(4)}</td></tr>
-        <tr><td>Security Margin (p̂ - τ)</td><td style="color:${ev.mismatch_rate > ev.tau ? '#ff0055' : '#34d399'}">${(ev.mismatch_rate - ev.tau).toFixed(4)}</td></tr>
+        <tr><td>Security Stage</td><td>S${ev.stage_s} (QKD Link Q${ev.stage_q})</td></tr>
+        <tr><td>Observed Mismatch (p&#770;)</td><td style="color:${ev.mismatch_rate > ev.tau ? '#E46C70' : '#6095E7'};font-weight:600;">${ev.mismatch_rate.toFixed(4)}</td></tr>
+        <tr><td>Hoeffding Bound (&tau;)</td><td>${ev.tau.toFixed(4)}</td></tr>
+        <tr><td>Margin (p&#770; &minus; &tau;)</td><td style="color:${ev.mismatch_rate > ev.tau ? '#E46C70' : '#35B47D'};font-weight:600;">${(ev.mismatch_rate - ev.tau).toFixed(4)}</td></tr>
       </table>
-      <div style="background:#090e1a; padding:0.75rem; border-radius:6px; border:1px solid #1e293b; margin-bottom:0.75rem;">
-        <div style="font-size:0.7rem; color:var(--soc-text-dim); margin-bottom:0.25rem;">EVENT DETAILS & MITIGATION:</div>
-        <div>${escapeHtml(ev.details || '')}</div>
+      <div style="background:#0D1420; padding:12px; border-radius:8px; border:1px solid #28364A; margin-bottom:10px;">
+        <div style="font-size:11px; color:#96A5B9; text-transform:uppercase; font-weight:600; margin-bottom:4px;">Details</div>
+        <div style="color:#E8EEF7; font-size:12.5px; line-height:1.5;">${escapeHtml(ev.details || '')}</div>
       </div>
-      <div style="font-size:0.72rem; color:#94a3b8;">
-        Hardware Netfilter Action: <strong>${ev.stage_s >= 2 || isThreat ? 'Port 8765 Severed (DROP Active)' : 'Normal Packet Forwarding (ACCEPT)'}</strong>
-      </div>
+      <pre style="background:#0A101A; padding:10px; border-radius:8px; border:1px solid #28364A; font-family:ui-monospace,monospace; font-size:11px; color:#96A5B9; overflow-x:auto; max-height:140px;">${escapeHtml(JSON.stringify(ev, null, 2))}</pre>
     `;
     forensicModal.classList.remove('hidden');
   }
@@ -900,7 +900,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const mRate = typeof result.mismatch_rate === 'number' ? result.mismatch_rate.toFixed(4) : 'N/A';
           const tVal = typeof result.tau === 'number' ? result.tau.toFixed(4) : 'N/A';
           simResultBox.classList.add('pass');
-          simResultHeader.textContent = '🟢 DRY-RUN PROBE ACCEPTED (BALANCES UNCHANGED)';
+          simResultHeader.textContent = 'DRY-RUN PROBE ACCEPTED (BALANCES UNCHANGED)';
           simResultDetails.innerHTML = `
             <strong>Tx ID:</strong> ${escapeHtml(result.tx_id)}<br>
             <strong>Status:</strong> Quantum signature verified (Profile T1). Mismatch p̂=${mRate} &lt; τ=${tVal}.<br>
@@ -910,7 +910,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           playAlertSiren();
           simResultBox.classList.add('drop');
-          simResultHeader.textContent = '🔴 TRANSACTION BLOCKED BY HARDWARE/CRYPTOGRAPHIC DEFENSE';
+          simResultHeader.textContent = 'TRANSACTION BLOCKED BY HARDWARE/CRYPTOGRAPHIC DEFENSE';
           simResultDetails.innerHTML = `
             <strong>Blocked By:</strong> ${escapeHtml(result.blocked_by || 'POLICY')}<br>
             <strong>Reason:</strong> ${escapeHtml(result.reason || result.detail || 'Blocked')}<br>
@@ -923,7 +923,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (err) {
         console.error(err);
       } finally {
-        fireSimBtn.textContent = '⚡ FIRE TEST TRANSACTION';
+        fireSimBtn.textContent = 'Run Probe';
       }
     });
   }
@@ -990,12 +990,12 @@ document.addEventListener('DOMContentLoaded', () => {
       
       // Update posture banner immediately
       if (activePostureElem) {
-        activePostureElem.textContent = `THREAT DETECTED: ${atkType.toUpperCase()} (RED)`;
-        activePostureElem.style.color = '#f87171';
+        activePostureElem.textContent = `THREAT: ${atkType.toUpperCase()}`;
+        activePostureElem.style.color = '#E46C70';
       }
       if (activeRouterStateElem) {
-        activeRouterStateElem.textContent = 'RELAY SEVERED (RED)';
-        activeRouterStateElem.style.color = '#f87171';
+        activeRouterStateElem.textContent = 'RELAY BLOCKED';
+        activeRouterStateElem.style.color = '#E46C70';
       }
 
       try {
@@ -1026,23 +1026,39 @@ document.addEventListener('DOMContentLoaded', () => {
   const resetBtn = document.getElementById('soc-reset-btn');
   if (resetBtn) {
     const originalResetHtml = resetBtn.innerHTML;
+    let resetArmed = false;
+    let resetArmTimer = null;
     resetBtn.addEventListener('click', async () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetBtn.classList.add('confirm-pending');
+        resetBtn.textContent = 'Click again to confirm reset to S0';
+        resetArmTimer = setTimeout(() => {
+          resetArmed = false;
+          resetBtn.classList.remove('confirm-pending');
+          resetBtn.innerHTML = originalResetHtml;
+        }, 4000);
+        return;
+      }
+      if (resetArmTimer) clearTimeout(resetArmTimer);
+      resetArmed = false;
+      resetBtn.classList.remove('confirm-pending');
       playShieldChime();
-      resetBtn.textContent = 'Restoring Baseline to GREEN...';
-      
+      resetBtn.textContent = 'Resetting defenses...';
+
       if (activePostureElem) {
-        activePostureElem.textContent = 'BASELINE (GREEN)';
-        activePostureElem.style.color = '#34d399';
+        activePostureElem.textContent = 'BASELINE';
+        activePostureElem.style.color = '#35B47D';
       }
       if (activeRouterStateElem) {
-        activeRouterStateElem.textContent = 'FORWARDING (GREEN)';
-        activeRouterStateElem.style.color = '#34d399';
+        activeRouterStateElem.textContent = 'FORWARDING';
+        activeRouterStateElem.style.color = '#35B47D';
       }
 
       try {
         const resp = await fetch('/soc/reset', { method: 'POST' });
         if (resp.status === 401) {
-          alert('Operator authentication required. Please log in with ops / ops123.');
+          showToast('Operator authentication required (ops / ops123).');
           return;
         }
         if (!resp.ok) {
@@ -1050,7 +1066,7 @@ document.addEventListener('DOMContentLoaded', () => {
           showToast(`Reset failed: ${errBody.detail || resp.status}`);
           return;
         }
-        showToast('All Quantum Defenses Restored: State GREEN');
+        showToast('Defenses reset to S0');
         await fetchSocFeed();
         await fetchRouterTelemetry();
       } catch (err) {

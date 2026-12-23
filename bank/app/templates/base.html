@@ -3,73 +3,100 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}ShorlyNot Bank · Quantum-Secured Banking{% endblock %}</title>
-  <link rel="stylesheet" href="/static/css/bank.css">
+  <title>{% block title %}ShorlyNot Bank{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/tokens.css?v=20261221_v5">
+  <link rel="stylesheet" href="/static/css/bank.css?v=20261221_v5">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
-  <!-- Navigation -->
-  <nav class="navbar">
-    <a href="/home" class="brand">
-      <div class="brand-icon">⚛</div>
-      <div>
-        <span>ShorlyNot</span><span style="color: var(--primary); font-weight: 800;">Bank</span>
-      </div>
-    </a>
-    
-    <div class="nav-links">
-      {% if current_user %}
-        <a href="/home" class="{% if active_tab == 'home' %}active{% endif %}">Dashboard</a>
-        <a href="/transfer" class="{% if active_tab == 'transfer' %}active{% endif %}">Transfer</a>
-        <a href="/history" class="{% if active_tab == 'history' %}active{% endif %}">History</a>
-        <a href="/soc" target="_blank" class="nav-soc-btn">
-          <span style="width: 8px; height: 8px; background: #38bdf8; border-radius: 50%; display: inline-block;"></span>
-          SOC Console
-        </a>
-        <span style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600; margin-left: 0.5rem;">
-          {{ current_user.username }} ({{ current_user.role }})
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/home" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon icon-md" viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
         </span>
-        <a href="/logout" style="color: var(--danger); margin-left: 0.25rem;">Logout</a>
-      {% else %}
-        <a href="/soc" target="_blank" class="nav-soc-btn">SOC Console</a>
-        <a href="/login" class="btn btn-primary" style="padding: 0.4rem 1rem;">Login</a>
-      {% endif %}
-    </div>
-  </nav>
+        <span>ShorlyNot</span>
+        <span class="brand-sub">Bank</span>
+      </a>
 
-  <!-- Security Banner if Bank Stage S >= 2 -->
-  {% if stage_state and stage_state.stage_s.value >= 2 %}
-    <div style="background: #dc2626; color: white; padding: 0.75rem 2rem; text-align: center; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 0.75rem;">
-      <span>⚠️ SECURITY ALERT: Bank in Stage S{{ stage_state.stage_s.value }}</span>
-      <span style="font-weight: 500;">
-        {% if stage_state.stage_s.value == 2 %}
-          Signature threats detected. New transfers suspended by security policy.
-        {% elif stage_state.stage_s.value == 3 %}
-          Pattern attack detected. System in read-only audit mode.
-        {% elif stage_state.stage_s.value == 4 %}
-          CRITICAL LOCKDOWN: Bank application locked. Contact operations.
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+        <svg class="icon icon-md" viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+        {% if current_user %}
+          <a href="/home" class="nav-link {% if active_tab == 'home' %}active{% endif %}">Dashboard</a>
+          <a href="/transfer" class="nav-link {% if active_tab == 'transfer' %}active{% endif %}">Transfer</a>
+          <a href="/history" class="nav-link {% if active_tab == 'history' %}active{% endif %}">History</a>
+          <span class="nav-divider" aria-hidden="true"></span>
+          <a href="/soc" target="_blank" class="nav-soc-btn">
+            <span class="nav-soc-dot" aria-hidden="true"></span>
+            SOC Console
+          </a>
+          <span class="nav-user">
+            <strong>{{ current_user.username }}</strong>
+            <span class="nav-user-role">{{ current_user.role }}</span>
+          </span>
+          <a href="/logout" class="nav-logout">Logout</a>
+        {% else %}
+          <a href="/soc" target="_blank" class="nav-soc-btn">
+            <span class="nav-soc-dot" aria-hidden="true"></span>
+            SOC Console
+          </a>
+          <a href="/login" class="btn btn-primary">Sign in</a>
         {% endif %}
-      </span>
-      <a href="/soc" target="_blank" style="color: #fecaca; text-decoration: underline; margin-left: 0.5rem;">View in SOC &rarr;</a>
+      </nav>
+    </div>
+  </header>
+
+  {% if stage_state and stage_state.stage_s.value >= 2 %}
+    <div class="stage-banner" role="alert">
+      <div class="stage-banner-inner">
+        <div class="stage-banner-msg">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>
+            <strong>Security Stage S{{ stage_state.stage_s.value }}:</strong>
+            {% if stage_state.stage_s.value == 2 %}
+              Signature threats detected. New transfers suspended by security policy.
+            {% elif stage_state.stage_s.value == 3 %}
+              Pattern attack detected. Account in read-only audit mode.
+            {% elif stage_state.stage_s.value == 4 %}
+              Critical lockdown active. Transactions halted pending SOC review.
+            {% endif %}
+          </span>
+        </div>
+        <a href="/soc" target="_blank" class="stage-banner-link">Open SOC Console</a>
+      </div>
     </div>
   {% endif %}
 
-  <!-- Main Content Area -->
   <main class="container">
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Footer -->
   <footer class="footer">
-    <div style="display: flex; justify-content: center; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
-      <span>Powered by <strong>ShorlyNot Skeleton</strong> (SIH 2026 PS 26141)</span>
-      <span class="quantum-badge">Protocol: ShorlyNot-QDS-T1</span>
-      <span class="quantum-badge">Detection: Q-STDF (No ML)</span>
-      <span class="quantum-badge">Backend: {{ stage_state.backend.value.upper() if stage_state else 'SIM' }}</span>
+    <div class="footer-inner">
+      <span>ShorlyNot Bank &middot; Demonstration banking portal (simulated quantum security)</span>
+      <div class="footer-meta">
+        <span class="quantum-badge">ShorlyNot-QDS-T1</span>
+        <span class="quantum-badge">Q-STDF</span>
+        <span class="quantum-badge">Backend: {{ stage_state.backend.value|upper if stage_state else 'SIM' }}</span>
+      </div>
     </div>
   </footer>
 
-  <script src="/static/js/bank.js"></script>
+  <script src="/static/js/bank.js?v=20261221_v5"></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

@@ -3,600 +3,621 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SOC Console · ShorlyNot Q-STDF Threat Radar & Router Guard</title>
-  <link rel="stylesheet" href="/static/css/soc.css?v=20260911_interactive_1">
+  <title>SOC Console · ShorlyNot</title>
+  <link rel="stylesheet" href="/static/css/tokens.css?v=20261221_v5">
+  <link rel="stylesheet" href="/static/css/soc.css?v=20261221_v5">
 </head>
 <body class="soc-body">
-  <!-- SOC Header -->
-  <header class="soc-header">
-    <div class="soc-brand">
-      <div class="soc-logo">
-        <span class="soc-pulse-indicator" id="header-pulse-dot"></span>
-        <span>SHORLYNOT // SOC</span>
-      </div>
-      <span class="soc-badge-subtitle">
-        PS 26141 · QUANTUM THREAT RADAR & HARDWARE NETFILTER
-      </span>
-    </div>
+  <div class="soc-app" id="soc-app">
 
-    <div class="soc-header-actions">
-      <!-- Interactive SFX Audio Toggle -->
-      <button type="button" id="btn-audio-toggle" class="soc-header-btn" title="Toggle High-Tech Audio Feedback">
-        <span id="audio-icon">🔇</span> <span id="audio-text">AUDIO: OFF</span>
-      </button>
-
-      <!-- 1-Click Guided Demo Tour -->
-      <button type="button" id="btn-guided-tour" class="soc-header-btn tour-btn" title="Launch Automated 5-Stage Demonstration Tour">
-        🚀 GUIDED DEMO TOUR
-      </button>
-
-      <span id="soc-backend-badge" class="soc-engine-badge">
-        ENGINE: QISKIT AER (SIM)
-      </span>
-      <a href="/home" target="_blank" class="soc-header-link">
-        Open Customer Bank &rarr;
-      </a>
-    </div>
-  </header>
-
-  <!-- Guided Tour Narrative Banner (Hidden by default, shown during tour) -->
-  <div id="tour-narrative-banner" class="tour-banner hidden">
-    <div class="tour-step-counter" id="tour-step-counter">STAGE 1 / 5</div>
-    <div class="tour-text" id="tour-text">Welcome to the ShorlyNot Quantum Defense Demo...</div>
-    <button type="button" id="btn-tour-skip" class="tour-skip-btn">END TOUR</button>
-  </div>
-
-  <!-- Top Telemetry Strip -->
-  <div class="soc-stats-strip">
-    <div class="stat-chip">
-      <div class="stat-chip-label">Quantum Crypto Engine</div>
-      <div class="stat-chip-val" style="color: var(--soc-accent);">ShorlyNot-QDS-T1</div>
-    </div>
-    <div class="stat-chip">
-      <div class="stat-chip-label">Hardware Router Enforcer</div>
-      <div class="stat-chip-val" style="color: #38bdf8;">Archer C6 v3.20 (OpenWrt fw4)</div>
-    </div>
-    <div class="stat-chip">
-      <div class="stat-chip-label">Physical QKD Channel</div>
-      <div class="stat-chip-val" id="soc-strip-qkd-status" style="color: #34d399;">
-        <span class="soc-pulse-indicator" id="soc-strip-qkd-dot"></span>
-        <span id="soc-strip-qkd-text">GREEN (1.4% QBER)</span>
-      </div>
-    </div>
-    <div class="stat-chip">
-      <div class="stat-chip-label">Mathematical Guarantee</div>
-      <div class="stat-chip-val" id="soc-strip-bound-text" style="color: #fbbf24;">Hoeffding Bound (τ=0.2097)</div>
-    </div>
-    <div class="stat-chip">
-      <div class="stat-chip-label">Threat Radar Posture</div>
-      <div class="stat-chip-val" id="soc-strip-threat-posture" style="color: #34d399;">DEFENSES ACTIVE (S0)</div>
-    </div>
-  </div>
-
-  <!-- SOC Main Grid -->
-  <div class="soc-grid">
-    <!-- Left Column: Stage Gauges, Interactive Canvas Topology, Oscilloscope, Netfilter Panel -->
-    <div class="soc-col-left">
-
-      <!-- Interactive Network & Quantum Topology Map -->
-      <div class="soc-panel">
-        <div class="soc-panel-title">
-          <span>Live Quantum Network Topology & Interceptor Radar</span>
-          <span class="soc-tag tag-cyan">INTERACTIVE NODES</span>
-        </div>
-        <div class="topology-container">
-          <svg id="topology-svg" viewBox="0 0 760 170" class="topology-svg">
-            <!-- Connecting Link Lines -->
-            <line x1="100" y1="85" x2="270" y2="85" id="link-alice-router" class="topo-link topo-link-green" />
-            <line x1="270" y1="85" x2="480" y2="85" id="link-router-kms" class="topo-link topo-link-green" />
-            <line x1="480" y1="85" x2="660" y2="85" id="link-kms-bank" class="topo-link topo-link-green" />
-            <line x1="375" y1="145" x2="375" y2="85" id="link-eve-qkd" class="topo-link topo-link-eve" />
-
-            <!-- Animated Particle Packets -->
-            <circle id="packet-1" r="5" class="packet packet-green">
-              <animateMotion id="anim-p1" dur="2s" repeatCount="indefinite" path="M 100 85 L 270 85" />
-            </circle>
-            <circle id="packet-2" r="5" class="packet packet-green">
-              <animateMotion id="anim-p2" dur="2.4s" repeatCount="indefinite" path="M 270 85 L 480 85" />
-            </circle>
-            <circle id="packet-3" r="5" class="packet packet-green">
-              <animateMotion id="anim-p3" dur="2.1s" repeatCount="indefinite" path="M 480 85 L 660 85" />
-            </circle>
-
-            <!-- Node 1: Alice (Client / Signer) -->
-            <g class="topo-node" id="node-alice" transform="translate(100, 85)">
-              <circle r="28" class="node-bg" />
-              <text y="4" text-anchor="middle" class="node-icon">💻</text>
-              <text y="42" text-anchor="middle" class="node-label">Alice (Client)</text>
-              <text y="54" text-anchor="middle" class="node-sub">192.168.1.100</text>
-            </g>
-
-            <!-- Node 2: OpenWrt Router (Archer C6 Netfilter) -->
-            <g class="topo-node" id="node-router" transform="translate(270, 85)">
-              <circle r="32" class="node-bg" id="node-router-circle" />
-              <text y="4" text-anchor="middle" class="node-icon">🛡️</text>
-              <text y="46" text-anchor="middle" class="node-label">Archer C6 Guard</text>
-              <text y="58" text-anchor="middle" class="node-sub" id="node-router-sub">192.168.1.1 (fw4)</text>
-            </g>
-
-            <!-- Node 3: QKD KMS Server -->
-            <g class="topo-node" id="node-kms" transform="translate(480, 85)">
-              <circle r="30" class="node-bg" id="node-kms-circle" />
-              <text y="4" text-anchor="middle" class="node-icon">⚛️</text>
-              <text y="44" text-anchor="middle" class="node-label">QKD KMS Engine</text>
-              <text y="56" text-anchor="middle" class="node-sub">192.168.1.2:8000</text>
-            </g>
-
-            <!-- Node 4: Bank Ledger Core -->
-            <g class="topo-node" id="node-bank" transform="translate(660, 85)">
-              <circle r="28" class="node-bg" />
-              <text y="4" text-anchor="middle" class="node-icon">🏦</text>
-              <text y="42" text-anchor="middle" class="node-label">Bank Core</text>
-              <text y="54" text-anchor="middle" class="node-sub">:8081 (Ledger)</text>
-            </g>
-
-            <!-- Node 5: Eve Eavesdropper (Attacker) -->
-            <g class="topo-node" id="node-eve" transform="translate(375, 145)">
-              <circle r="20" class="node-bg eve-bg" id="node-eve-circle" />
-              <text y="4" text-anchor="middle" class="node-icon">🕵️</text>
-              <text y="30" text-anchor="middle" class="node-label eve-label">Eve (Adversary)</text>
-            </g>
-          </svg>
-
-          <!-- Dynamic Node Inspector Tooltip -->
-          <div id="topo-inspector" class="topo-inspector hidden">
-            <div class="inspector-title" id="inspector-title">Node Inspector</div>
-            <div class="inspector-body" id="inspector-body">Details...</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live Oscilloscope & Quantum Waveform Display -->
-      <div class="soc-panel">
-        <div class="soc-panel-title">
-          <span>Real-Time Quantum Link Oscilloscope (60s Rolling Window)</span>
-          <span class="soc-tag tag-green" id="osc-status-pill">WAVEFORM: REAL-TIME</span>
-        </div>
-        <div class="canvas-wrap">
-          <canvas id="soc-oscilloscope" width="700" height="130" class="oscilloscope-canvas"></canvas>
-          <div class="osc-legend">
-            <span style="color: #34d399;">● QBER (% Error)</span>
-            <span style="color: #38bdf8;">● Signature Mismatch (p̂)</span>
-            <span style="color: #ff0055;">--- Hoeffding Cutoff (11.0% / τ)</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Security Stage Telemetry & Hoeffding Bound Calculator -->
-      <div class="soc-panel">
-        <div class="soc-panel-title">
-          <span>Security Stage Telemetry & Hoeffding Bound Sandbox</span>
-          <span style="font-size: 0.75rem; font-family: var(--soc-mono); color: var(--soc-accent);">LIVE STATUS</span>
-        </div>
-
-        <div class="stage-grid">
-          <div class="stage-card">
-            <div class="stage-label">Signature Stage</div>
-            <div id="soc-stage-s" class="stage-value stage-s{{ stage_state.stage_s.value }}">
-              S{{ stage_state.stage_s.value }}
-            </div>
-            <div id="soc-stage-s-desc" class="stage-status-desc">
-              {% if stage_state.stage_s.value == 0 %}Normal · All Operational{% elif stage_state.stage_s.value == 1 %}Anomaly Warn{% elif stage_state.stage_s.value == 2 %}Transfers Blocked{% elif stage_state.stage_s.value == 3 %}Read-Only Mode{% else %}CRITICAL LOCKDOWN{% endif %}
-            </div>
-          </div>
-
-          <div class="stage-card">
-            <div class="stage-label">QKD Link Stage</div>
-            <div id="soc-stage-q" class="stage-value" style="color: #38bdf8;">
-              Q{{ stage_state.stage_q.value }}
-            </div>
-            <div id="soc-stage-q-desc" class="stage-status-desc">
-              {% if stage_state.stage_q.value == 0 %}QBER &lt; 5% (Healthy){% else %}Elevated Link QBER{% endif %}
-            </div>
-          </div>
-        </div>
-
-        <!-- Mismatch vs Tau Meter -->
-        <div class="metric-box">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-size: 0.8rem; font-weight: 700; color: var(--soc-text-dim); text-transform: uppercase;">
-              Quantum Mismatch (p̂) vs Hoeffding Bound (τ)
-            </span>
-            <span id="soc-last-threat" class="soc-tag tag-{{ stage_state.last_threat.value.lower().replace('_', '-') }}">
-              {{ stage_state.last_threat.value }}
-            </span>
-          </div>
-
-          <div class="mismatch-meter-wrapper">
-            <div class="meter-track">
-              <div id="soc-meter-fill" class="meter-fill {% if stage_state.last_mismatch > stage_state.tau %}danger{% endif %}" style="width: {{ (stage_state.last_mismatch / 0.60 * 100)|int }}%;"></div>
-              <div id="soc-tau-marker" class="meter-threshold-marker" style="left: {{ (stage_state.tau / 0.60 * 100)|int }}%;" title="Hoeffding Threshold tau"></div>
-            </div>
-            <div class="meter-labels">
-              <span>0.00</span>
-              <span>Mismatch: <strong id="soc-mismatch-val">{{ "%.4f"|format(stage_state.last_mismatch) }}</strong></span>
-              <span>Threshold τ: <strong id="soc-tau-val" style="color: #ff0055;">{{ "%.4f"|format(stage_state.tau) }}</strong></span>
-              <span>0.60</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Interactive Bound Sandbox -->
-        <div class="bound-sandbox-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-            <span style="font-size: 0.8rem; font-weight: 700; color: var(--soc-accent); text-transform: uppercase;">
-              Random-Guessing Forgery Bound (P_forge) Calculator
-            </span>
-            <span id="soc-pforge-badge" class="soc-tag tag-green">
-              P_forge: 9.40 &times; 10<sup>-7</sup>
-            </span>
-          </div>
-
-          <div class="bound-formula-banner">
-            Bound Formula: τ = p₀ + √(ln(1/δ) / 2n) &nbsp;|&nbsp; P_forge = Σ C(n,k)·(0.5)ⁿ
-          </div>
-
-          <!-- Interactive Parameter Controls -->
-          <div class="interactive-params-grid">
-            <div>
-              <div class="param-label">Check Qubits (n):</div>
-              <div class="param-btn-group" id="btn-group-n">
-                <button type="button" class="btn-param" data-n="16">16</button>
-                <button type="button" class="btn-param" data-n="32">32</button>
-                <button type="button" class="btn-param active" data-n="64">64</button>
-                <button type="button" class="btn-param" data-n="128">128</button>
-              </div>
-            </div>
-            <div>
-              <div class="param-label">False-Reject Budget (δ):</div>
-              <div class="param-btn-group" id="btn-group-delta">
-                <button type="button" class="btn-param" data-delta="0.05">Lenient (0.05)</button>
-                <button type="button" class="btn-param active" data-delta="0.01">Normal (0.01)</button>
-                <button type="button" class="btn-param" data-delta="0.001">Strict (0.001)</button>
-              </div>
-            </div>
-          </div>
-
-          <table class="params-table" style="margin-top: 0.75rem;">
-            <tr>
-              <td>Noise Floor (p₀)</td>
-              <td id="soc-p0-val">0.02 (2.0%)</td>
-            </tr>
-            <tr>
-              <td>Selected Check Positions (n)</td>
-              <td id="soc-n-val">64 Qubits</td>
-            </tr>
-            <tr>
-              <td>Target Confidence (1 - δ)</td>
-              <td id="soc-delta-val">99.0% (δ = 0.01)</td>
-            </tr>
-            <tr>
-              <td>Hoeffding Bound (τ)</td>
-              <td id="soc-tau-param-val" style="color: #ff0055; font-weight: bold;">0.2097</td>
-            </tr>
-            <tr>
-              <td>Adversary Model</td>
-              <td>Unentangled Blind-Guessing (E[p̂] = 0.50)</td>
-            </tr>
-          </table>
-        </div>
-      </div>
-
-      <!-- OpenWrt Router Guard & Hardware Netfilter Panel -->
-      <div class="soc-panel iptables-panel">
-        <div class="soc-panel-title">
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span class="soc-pulse-indicator" id="router-status-dot" style="background-color: var(--soc-green);"></span>
-            <span>OpenWrt Router Guard & Hardware Netfilter</span>
-          </div>
-          <span id="router-mode-badge" style="font-size: 0.75rem; font-family: var(--soc-mono); color: var(--soc-green); background: rgba(16, 185, 129, 0.15); padding: 0.2rem 0.6rem; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.4);">
-            STATUS: GREEN (ONLINE)
+    <!-- Collapsible Left Sidebar -->
+    <aside class="soc-sidebar" id="soc-sidebar" aria-label="SOC navigation">
+      <div class="sidebar-head">
+        <a href="/soc" class="soc-logo">
+          <span class="soc-logo-mark" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
           </span>
-        </div>
-
-        <div class="router-hw-badge" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;">
-          <span>🛡️ <strong>ROUTER:</strong> 192.168.1.1 (Archer C6 fw4) &nbsp;|&nbsp; <strong>KMS:</strong> 192.168.1.2:8000</span>
-          <span><strong>STATE FILE:</strong> <code style="background: rgba(0, 0, 0, 0.4); padding: 2px 6px; border-radius: 4px; color: #fff;">/tmp/router_guard.state: <strong id="soc-remote-state" style="color: #34d399;">GREEN</strong></code></span>
-        </div>
-
-        <!-- Real-time Physical Channel Metrics -->
-        <div class="router-metrics-grid">
-          <div class="router-metric-card">
-            <div class="router-metric-title">Quantum Bit Error (QBER)</div>
-            <div id="router-qber-val" class="router-metric-val" style="color: #34d399;">1.4%</div>
-          </div>
-          <div class="router-metric-card">
-            <div class="router-metric-title">Key Gen Rate</div>
-            <div id="router-keyrate-val" class="router-metric-val" style="color: #38bdf8;">2,420 bps</div>
-          </div>
-          <div class="router-metric-card">
-            <div class="router-metric-title">Router Action (Port 8765)</div>
-            <div id="router-action-val" class="router-metric-val" style="color: #34d399; font-size: 0.85rem;">ALLOW (Forwarding)</div>
-          </div>
-        </div>
-
-        <!-- QBER Slider & Visualizer with BB84 Thresholds -->
-        <div class="qber-meter-wrap">
-          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600;">
-            <span style="color: var(--soc-text-dim);">PHYSICAL QUANTUM CHANNEL INTEGRITY</span>
-            <span id="router-qber-status-text" style="color: #34d399; font-family: var(--soc-mono);">CHANNEL HEALTHY (&lt; 4.0%)</span>
-          </div>
-
-          <!-- Interactive Tactile QBER Slider -->
-          <div class="interactive-slider-container">
-            <input type="range" id="qber-tactile-slider" min="0.0" max="22.0" step="0.2" value="1.4" class="tactile-slider" />
-            <div class="slider-val-readout" id="slider-readout">Slide to inject fiber drift: <strong>1.4%</strong></div>
-          </div>
-
-          <div class="qber-track">
-            <div id="router-qber-fill" class="qber-fill" style="width: 7%;"></div>
-            <div class="qber-threshold-line" style="left: 20%;" title="Warning Threshold (4.0%)"></div>
-            <div class="qber-threshold-line" style="left: 55%; background: #ff0055; box-shadow: 0 0 8px #ff0055;" title="BB84 Hard Cutoff (11.0%)"></div>
-          </div>
-          <div class="qber-legend">
-            <span>0%</span>
-            <span style="color: #fbbf24;">4% Optical Warn</span>
-            <span style="color: #f87171;">11% BB84 Eavesdrop Cutoff</span>
-            <span>22%</span>
-          </div>
-        </div>
-
-        <!-- Interactive Router Controls -->
-        <div style="font-size: 0.75rem; color: var(--soc-text-dim); margin-bottom: 0.4rem; font-weight: 600;">
-          ROUTER GUARD QUICK ACTIONS:
-        </div>
-        <div class="router-btns-grid">
-          <button type="button" class="btn-router btn-router-green" id="btn-router-force-green">FORCE GREEN</button>
-          <button type="button" class="btn-router btn-router-yellow" id="btn-router-inject-yellow">OPTICAL DRIFT</button>
-          <button type="button" class="btn-router btn-router-red" id="btn-router-inject-red">EAVESDROPPER</button>
-          <button type="button" class="btn-router btn-router-cycle" id="btn-router-cycle-demo">AUTO DEMO</button>
-        </div>
-
-        <!-- OpenWrt Netfilter Live Terminal Display -->
-        <div class="terminal-container">
-          <div class="terminal-header">
-            <div class="terminal-dots">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <span class="terminal-title">root@OpenWrt-ArcherC6:~# nft list chain inet fw4 router_guard_forward</span>
-            <span id="router-drop-counter" class="terminal-counter">DROPPED RELAY PKTS: 0</span>
-          </div>
-          <pre id="iptables-terminal-output" class="terminal-body"></pre>
-          
-          <!-- Clickable Interactive Terminal Diagnostic Commands -->
-          <div class="terminal-cmd-bar">
-            <span style="font-size: 0.7rem; color: var(--soc-text-dim); font-weight: 700;">QUICK QUERIES:</span>
-            <button type="button" class="btn-term-cmd" data-cmd="cat_state">cat /tmp/router_guard.state</button>
-            <button type="button" class="btn-term-cmd" data-cmd="nft_list">nft list fw4</button>
-            <button type="button" class="btn-term-cmd" data-cmd="link_status">curl /link_status</button>
-            <button type="button" class="btn-term-cmd" id="btn-copy-ssh">📋 Copy SSH Command</button>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Right Column: Interactive Attack Arsenal, In-SOC Test Transfer, Live Event Stream -->
-    <div class="soc-col-right">
-
-      <!-- In-SOC Bank Transaction Live Probe -->
-      <div class="soc-panel test-transfer-panel">
-        <div class="soc-panel-title">
-          <span>In-SOC Transaction Flight Simulator</span>
-          <span class="soc-tag tag-cyan">LIVE PROBE</span>
-        </div>
-        <p style="font-size: 0.8rem; color: var(--soc-text-dim); margin-bottom: 0.75rem;">
-          Dispatch a quantum-signed transaction directly from the SOC to prove real-time packet acceptance or hardware netfilter rejection:
-        </p>
-        <div class="flight-sim-bar">
-          <div class="flight-input-group">
-            <label>Amount (₹):</label>
-            <input type="number" id="sim-transfer-amount" value="500" min="10" max="10000" class="sim-input" />
-          </div>
-          <div class="flight-input-group">
-            <label>Recipient:</label>
-            <input type="text" id="sim-transfer-recipient" value="bob" class="sim-input" />
-          </div>
-          <button type="button" id="btn-sim-fire-transfer" class="btn-sim-fire">
-            ⚡ FIRE TEST TRANSACTION
-          </button>
-        </div>
-        <div id="sim-flight-result" class="flight-result-box hidden">
-          <div id="sim-result-header" class="flight-result-header">STATUS: AWAITING PROBE</div>
-          <div id="sim-result-details" class="flight-result-details">No test transaction executed yet.</div>
-        </div>
-      </div>
-
-      <!-- Quantum Signature Threat Arsenal & Attack Shortcuts -->
-      <div class="soc-panel">
-        <div class="soc-panel-title">
-          <span>Quantum Signature Threat Weapons</span>
-          <span style="font-size: 0.75rem; font-family: var(--soc-mono); color: #f87171;">ATTACK INJECTORS</span>
-        </div>
-        
-        <!-- Live System Posture Banner -->
-        <div class="attack-announcement-banner">
-          <span>THREAT POSTURE: <strong id="soc-active-posture" style="color: #34d399;">BASELINE (GREEN)</strong></span>
-          <span>ROUTER: <strong id="soc-active-router-state" style="color: #34d399;">FORWARDING (GREEN)</strong></span>
-        </div>
-
-        <p style="font-size: 0.8rem; color: var(--soc-text-dim); margin-bottom: 0.75rem;">
-          Trigger live ShorlyNot-QDS-T1 signature attack scenarios. Select any weapon to view the threat dossier and inject the attack:
-        </p>
-
-        <!-- Interactive Attack Dossier Card (Updates on hover / click) -->
-        <div class="attack-dossier-card" id="attack-dossier">
-          <div class="dossier-header">
-            <span class="dossier-title" id="dossier-title">FORGERY ATTACK (QDS-T1)</span>
-            <span class="soc-tag tag-red" id="dossier-layer">CRYPTOGRAPHIC LAYER</span>
-          </div>
-          <div class="dossier-desc" id="dossier-desc">
-            Adversary intercepts quantum state and guesses private signature bits. Mismatch rate jumps to ~50%, violating Hoeffding Bound τ=0.2097.
-          </div>
-          <div class="dossier-meta" id="dossier-meta">
-            <span>Target: <strong>Profile T1 QDS</strong></span>
-            <span>Mitigation: <strong>Immediate S4 Lockdown + Router fw4 Sever</strong></span>
-          </div>
-        </div>
-
-        <div class="attack-buttons-grid">
-          <button type="button" class="btn-attack active-weapon" data-attack="forgery"
-            data-title="FORGERY ATTACK (QDS-T1)"
-            data-desc="Adversary intercepts quantum states and guesses private signature bits. Expected mismatch p̂ ~ 0.50 exceeds Hoeffding bound τ=0.2097."
-            data-layer="PROFILE T1 QDS">
-            FORGERY <span class="attack-badge badge-red">TURNS RED</span>
-          </button>
-          <button type="button" class="btn-attack" data-attack="impersonation"
-            data-title="IDENTITY IMPERSONATION"
-            data-desc="Adversary tries to forge Alice's public Dilithium / QDS identity tokens without authorized KMS session credentials."
-            data-layer="HYBRID PQC/QDS">
-            IMPERSONATE <span class="attack-badge badge-red">TURNS RED</span>
-          </button>
-          <button type="button" class="btn-attack" data-attack="replay"
-            data-title="TRANSACTION REPLAY ATTACK"
-            data-desc="Attacker captures a valid past transfer packet and re-transmits it. Anomaly classifier catches duplicate transaction nonce."
-            data-layer="STATEFUL ENGINE">
-            REPLAY <span class="attack-badge badge-red">TURNS RED</span>
-          </button>
-          <button type="button" class="btn-attack" data-attack="unauth_verify"
-            data-title="UNAUTHORIZED VERIFIER"
-            data-desc="An unauthorized verifier node attempts to validate transactions without valid quantum public keys."
-            data-layer="ACCESS CONTROL">
-            UNAUTH <span class="attack-badge badge-red">TURNS RED</span>
-          </button>
-          <button type="button" class="btn-attack" data-attack="channel"
-            data-title="QUANTUM CHANNEL INTERCEPTION (EVE)"
-            data-desc="Eve taps physical QKD fiber link. Quantum Bit Error Rate (QBER) spikes to 16.5% >= 11% BB84 eavesdropping limit."
-            data-layer="PHYSICAL FIBER">
-            CHANNEL <span class="attack-badge badge-red">TURNS RED</span>
-          </button>
-          <button type="button" class="btn-attack" data-attack="param_tamper"
-            data-title="SECURITY DOWNGRADE TAMPERING"
-            data-desc="Attacker attempts to tamper with security parameters (tau threshold, delta budget) to weaken the verification engine."
-            data-layer="POLICY ENGINE">
-            DOWNGRADE <span class="attack-badge badge-red">TURNS RED</span>
-          </button>
-        </div>
-
-        <button type="button" id="soc-reset-btn" class="btn-reset">
-          RESET SECURITY DEFENSES <span class="attack-badge badge-green">TURNS GREEN</span>
+          <span class="soc-logo-text">ShorlyNot SOC</span>
+        </a>
+        <button type="button" id="sidebar-collapse-btn" class="sidebar-collapse-btn" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
         </button>
       </div>
 
-      <!-- Pauli Correction Matrix -->
-      <div class="soc-panel">
-        <div class="soc-panel-title">
-          <span>Pauli Teleportation Lookup</span>
-          <span style="font-size: 0.75rem; font-family: var(--soc-mono); color: #a78bfa;">BELL SYNDROMES</span>
+      <nav class="sidebar-nav" role="tablist" aria-label="Console sections">
+        <div class="sidebar-section-label">Operations</div>
+        <button type="button" class="soc-tab active" role="tab" aria-selected="true" data-tab="overview">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span class="sidebar-label">Overview</span>
+        </button>
+        <button type="button" class="soc-tab" role="tab" aria-selected="false" data-tab="router">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="14" width="20" height="8" rx="2"></rect>
+            <line x1="6" y1="18" x2="6.01" y2="18"></line>
+            <line x1="10" y1="18" x2="10.01" y2="18"></line>
+            <path d="M12 14V6"></path>
+            <path d="M8 9a4 4 0 0 1 8 0"></path>
+          </svg>
+          <span class="sidebar-label">Router &amp; Firewall</span>
+        </button>
+        <button type="button" class="soc-tab" role="tab" aria-selected="false" data-tab="events">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+          <span class="sidebar-label">Event Log</span>
+        </button>
+        <button type="button" class="soc-tab" role="tab" aria-selected="false" data-tab="reference">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span class="sidebar-label">Bounds &amp; Reference</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="soc-pulse-indicator" id="header-pulse-dot" aria-hidden="true"></span>
+        <span class="sidebar-footer-text">Live polling active (1s)</span>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="soc-main">
+      <header class="soc-header">
+        <div class="soc-header-left">
+          <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open menu">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+          <div>
+            <div class="soc-page-heading" id="soc-current-section">Overview</div>
+          </div>
+          <span class="soc-header-sub">Q-STDF statistical threat monitor &amp; simulated router guard</span>
         </div>
-        <table class="params-table" style="margin-top: 0.5rem; text-align: center;">
-          <tr style="background: rgba(255,255,255,0.05); font-weight: bold;">
-            <td>Syndrome (m₁, m₂)</td>
-            <td>Pauli Gate U</td>
-            <td>Matrix Transformation</td>
-          </tr>
-          <tr>
-            <td><code>(0, 0)</code></td>
-            <td><strong style="color: #34d399;">I (Identity)</strong></td>
-            <td>[1, 0; 0, 1]</td>
-          </tr>
-          <tr>
-            <td><code>(0, 1)</code></td>
-            <td><strong style="color: #60a5fa;">X (Bit Flip)</strong></td>
-            <td>[0, 1; 1, 0]</td>
-          </tr>
-          <tr>
-            <td><code>(1, 0)</code></td>
-            <td><strong style="color: #f59e0b;">Z (Phase Flip)</strong></td>
-            <td>[1, 0; 0, -1]</td>
-          </tr>
-          <tr>
-            <td><code>(1, 1)</code></td>
-            <td><strong style="color: #f87171;">XZ (Bit + Phase)</strong></td>
-            <td>[0, -1; 1, 0]</td>
-          </tr>
-        </table>
+
+        <div class="soc-header-actions">
+          <span id="soc-backend-badge" class="soc-engine-badge">Qiskit Aer (sim)</span>
+          <button type="button" id="btn-audio-toggle" class="soc-header-btn" title="Toggle audio alerts">
+            <span id="audio-icon" aria-hidden="true"></span>
+            <span id="audio-text">AUDIO: OFF</span>
+          </button>
+          <button type="button" id="btn-guided-tour" class="soc-header-btn tour-btn">Guided tour</button>
+          <a href="/home" target="_blank" class="soc-header-link">Bank portal</a>
+        </div>
+      </header>
+
+      <div id="tour-narrative-banner" class="tour-banner hidden">
+        <div class="tour-step-counter" id="tour-step-counter">Step 1 / 5</div>
+        <div class="tour-text" id="tour-text">Preparing walkthrough...</div>
+        <button type="button" id="btn-tour-skip" class="tour-skip-btn">Close</button>
       </div>
 
-      <!-- Real-Time Event Stream with Search & Filter -->
-      <div class="soc-panel" style="flex: 1;">
-        <div class="soc-panel-title">
-          <span>Live Quantum Telemetry & Threat Event Stream</span>
-          <span style="font-size: 0.75rem; font-family: var(--soc-mono); color: var(--soc-green);">AUTO-REFRESHING</span>
-        </div>
+      <main class="soc-shell">
 
-        <!-- Interactive Search and Category Filters -->
-        <div class="feed-filters-bar">
-          <input type="text" id="feed-search-input" placeholder="Search event logs (actor, threat, tx)..." class="feed-search" />
-          <div class="feed-filter-tags">
-            <button type="button" class="filter-tag active" data-filter="ALL">ALL</button>
-            <button type="button" class="filter-tag" data-filter="THREATS">THREATS ONLY</button>
-            <button type="button" class="filter-tag" data-filter="FORGERY">FORGERY</button>
-            <button type="button" class="filter-tag" data-filter="REPLAY">REPLAY</button>
-            <button type="button" class="filter-tag" data-filter="CHANNEL">CHANNEL</button>
-            <button type="button" class="filter-tag" data-filter="HARDWARE">ROUTER GUARD</button>
+        <!-- Compact Global Status Strip -->
+        <section class="soc-stats-strip" aria-label="Global system status">
+          <div class="stat-chip">
+            <div class="stat-chip-label">Protocol</div>
+            <div class="stat-chip-val">ShorlyNot-QDS-T1</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-chip-label">Router target</div>
+            <div class="stat-chip-val">Archer C6 v3.20 (fw4)</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-chip-label">QKD link</div>
+            <div class="stat-chip-val" id="soc-strip-qkd-status">
+              <span class="soc-pulse-indicator" id="soc-strip-qkd-dot" aria-hidden="true"></span>
+              <span id="soc-strip-qkd-text">OFFLINE</span>
+            </div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-chip-label">Threshold</div>
+            <div class="stat-chip-val" id="soc-strip-bound-text">&tau; = 0.2097</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-chip-label">Threat posture</div>
+            <div class="stat-chip-val" id="soc-strip-threat-posture">DEFENSES ACTIVE (S0)</div>
+          </div>
+        </section>
+
+        <!-- TAB 1: Overview -->
+        <div class="tab-pane" data-pane="overview">
+          <div class="overview-grid">
+            <div class="stack">
+              <!-- Topology -->
+              <section class="soc-panel">
+                <div class="soc-panel-head">
+                  <h2 class="soc-panel-title">Network topology</h2>
+                  <span class="soc-panel-meta">Click a node to inspect</span>
+                </div>
+                <div class="topology-container">
+                  <svg id="topology-svg" viewBox="0 0 760 175" class="topology-svg" aria-label="Network topology diagram">
+                    <line x1="100" y1="78" x2="270" y2="78" id="link-alice-router" class="topo-link topo-link-green" />
+                    <line x1="270" y1="78" x2="480" y2="78" id="link-router-kms" class="topo-link topo-link-green" />
+                    <line x1="480" y1="78" x2="660" y2="78" id="link-kms-bank" class="topo-link topo-link-green" />
+                    <line x1="375" y1="138" x2="375" y2="78" id="link-eve-qkd" class="topo-link topo-link-eve" />
+
+                    <circle id="packet-1" r="3.5" class="packet packet-green">
+                      <animateMotion id="anim-p1" dur="2.6s" repeatCount="indefinite" path="M 100 78 L 270 78" />
+                    </circle>
+                    <circle id="packet-2" r="3.5" class="packet packet-green">
+                      <animateMotion id="anim-p2" dur="3.0s" repeatCount="indefinite" path="M 270 78 L 480 78" />
+                    </circle>
+                    <circle id="packet-3" r="3.5" class="packet packet-green">
+                      <animateMotion id="anim-p3" dur="2.7s" repeatCount="indefinite" path="M 480 78 L 660 78" />
+                    </circle>
+
+                    <g class="topo-node" id="node-alice" transform="translate(100, 78)">
+                      <circle r="24" class="node-bg" />
+                      <g transform="translate(-9,-9)" fill="none" stroke="#E8EEF7" stroke-width="1.5" stroke-linecap="round">
+                        <rect x="2" y="3" width="14" height="10" rx="1"></rect>
+                        <line x1="0" y1="15" x2="18" y2="15"></line>
+                      </g>
+                      <text y="38" text-anchor="middle" class="node-label">Alice</text>
+                      <text y="50" text-anchor="middle" class="node-sub">192.168.1.100</text>
+                    </g>
+
+                    <g class="topo-node" id="node-router" transform="translate(270, 78)">
+                      <circle r="26" class="node-bg" id="node-router-circle" />
+                      <g transform="translate(-9,-9)" fill="none" stroke="#E8EEF7" stroke-width="1.5" stroke-linecap="round">
+                        <path d="M9 16s6-3 6-8V3.5L9 1.5 3 3.5V8c0 5 6 8 6 8z"></path>
+                      </g>
+                      <text y="40" text-anchor="middle" class="node-label">Archer C6</text>
+                      <text y="52" text-anchor="middle" class="node-sub" id="node-router-sub">192.168.1.1</text>
+                    </g>
+
+                    <g class="topo-node" id="node-kms" transform="translate(480, 78)">
+                      <circle r="24" class="node-bg" id="node-kms-circle" />
+                      <g transform="translate(-9,-9)" fill="none" stroke="#6095E7" stroke-width="1.4">
+                        <circle cx="9" cy="9" r="2"></circle>
+                        <ellipse cx="9" cy="9" rx="7" ry="3" transform="rotate(35 9 9)"></ellipse>
+                        <ellipse cx="9" cy="9" rx="7" ry="3" transform="rotate(-35 9 9)"></ellipse>
+                      </g>
+                      <text y="38" text-anchor="middle" class="node-label">QKD KMS</text>
+                      <text y="50" text-anchor="middle" class="node-sub">Simulated :8000</text>
+                    </g>
+
+                    <g class="topo-node" id="node-bank" transform="translate(660, 78)">
+                      <circle r="24" class="node-bg" />
+                      <g transform="translate(-9,-9)" fill="none" stroke="#E8EEF7" stroke-width="1.5" stroke-linecap="round">
+                        <polygon points="9 2 2 6.5 16 6.5"></polygon>
+                        <line x1="4" y1="6.5" x2="4" y2="14"></line>
+                        <line x1="9" y1="6.5" x2="9" y2="14"></line>
+                        <line x1="14" y1="6.5" x2="14" y2="14"></line>
+                        <line x1="2" y1="15.5" x2="16" y2="15.5"></line>
+                      </g>
+                      <text y="38" text-anchor="middle" class="node-label">Bank Core</text>
+                      <text y="50" text-anchor="middle" class="node-sub">:8081</text>
+                    </g>
+
+                    <g class="topo-node" id="node-eve" transform="translate(375, 138)">
+                      <circle r="15" class="node-bg eve-bg" id="node-eve-circle" />
+                      <g transform="translate(-6,-6)" fill="none" stroke="#E46C70" stroke-width="1.5" stroke-linecap="round">
+                        <path d="M6 1L1 10.5h10L6 1z"></path>
+                        <line x1="6" y1="4.5" x2="6" y2="7"></line>
+                        <line x1="6" y1="8.7" x2="6.01" y2="8.7"></line>
+                      </g>
+                      <text y="27" text-anchor="middle" class="node-label eve-label">Eve</text>
+                    </g>
+                  </svg>
+
+                  <div id="topo-inspector" class="topo-inspector hidden">
+                    <div class="inspector-title" id="inspector-title">Node details</div>
+                    <div class="inspector-body" id="inspector-body"></div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Link Waveform -->
+              <section class="soc-panel">
+                <div class="soc-panel-head">
+                  <h2 class="soc-panel-title">Link waveform (60s window)</h2>
+                  <span class="soc-panel-meta" id="osc-status-pill">Simulated KMS &middot; live poll</span>
+                </div>
+                <canvas id="soc-oscilloscope" width="760" height="170" class="oscilloscope-canvas"></canvas>
+                <div class="osc-legend">
+                  <span><i class="leg-dot leg-qber"></i>QBER (%)</span>
+                  <span><i class="leg-dot leg-mismatch"></i>Mismatch rate (p&#770;)</span>
+                  <span><i class="leg-dash"></i>11.0% BB84 cutoff</span>
+                </div>
+              </section>
+
+              <!-- Dry-Run Probe -->
+              <section class="soc-panel">
+                <div class="soc-panel-head">
+                  <h2 class="soc-panel-title">Test transfer probe</h2>
+                  <span class="soc-panel-meta">Dry run &middot; balances unchanged</span>
+                </div>
+                <div class="flight-sim-bar">
+                  <div class="flight-input-group">
+                    <label for="sim-transfer-amount">Amount (&#8377;)</label>
+                    <input type="number" id="sim-transfer-amount" value="500" min="10" max="10000" class="sim-input" />
+                  </div>
+                  <div class="flight-input-group">
+                    <label for="sim-transfer-recipient">Recipient</label>
+                    <input type="text" id="sim-transfer-recipient" value="bob" class="sim-input" />
+                  </div>
+                  <button type="button" id="btn-sim-fire-transfer" class="btn-sim-fire">Run probe</button>
+                </div>
+                <div id="sim-flight-result" class="flight-result-box hidden">
+                  <div id="sim-result-header" class="flight-result-header">Awaiting probe</div>
+                  <div id="sim-result-details" class="flight-result-details"></div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Right Column: Security Stage + Attack Testing Workspace -->
+            <div class="stack">
+              <section class="soc-panel">
+                <div class="soc-panel-head">
+                  <h2 class="soc-panel-title">Current security stage</h2>
+                  <span id="soc-last-threat" class="soc-tag tag-{{ stage_state.last_threat.value.lower().replace('_', '-') }}">
+                    {{ stage_state.last_threat.value }}
+                  </span>
+                </div>
+
+                <div class="stage-grid">
+                  <div class="stage-card">
+                    <div class="stage-label">Signature stage (S0&ndash;S4)</div>
+                    <div id="soc-stage-s" class="stage-value stage-s{{ stage_state.stage_s.value }}">S{{ stage_state.stage_s.value }}</div>
+                    <div id="soc-stage-s-desc" class="stage-status-desc">
+                      {% if stage_state.stage_s.value == 0 %}Normal operation{% elif stage_state.stage_s.value == 1 %}Warning{% elif stage_state.stage_s.value == 2 %}Transfers blocked{% elif stage_state.stage_s.value == 3 %}Read-only{% else %}Lockdown{% endif %}
+                    </div>
+                  </div>
+                  <div class="stage-card">
+                    <div class="stage-label">QKD link stage (Q)</div>
+                    <div id="soc-stage-q" class="stage-value stage-q-val">Q{{ stage_state.stage_q.value }}</div>
+                    <div id="soc-stage-q-desc" class="stage-status-desc">
+                      {% if stage_state.stage_q.value == 0 %}QBER &lt; 5%{% else %}Elevated QBER{% endif %}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mismatch-box">
+                  <div class="metric-box-head">
+                    <span>Mismatch rate vs threshold (&tau;)</span>
+                  </div>
+                  <div class="meter-track">
+                    <div id="soc-meter-fill" class="meter-fill {% if stage_state.last_mismatch > stage_state.tau %}danger{% endif %}" style="width: {{ (stage_state.last_mismatch / 0.60 * 100)|int }}%;"></div>
+                    <div id="soc-tau-marker" class="meter-threshold-marker" style="left: {{ (stage_state.tau / 0.60 * 100)|int }}%;" title="Hoeffding threshold"></div>
+                  </div>
+                  <div class="meter-labels">
+                    <span>0.00</span>
+                    <span>p&#770; <strong id="soc-mismatch-val">{{ "%.4f"|format(stage_state.last_mismatch) }}</strong></span>
+                    <span>&tau; <strong id="soc-tau-val">{{ "%.4f"|format(stage_state.tau) }}</strong></span>
+                    <span>0.60</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="soc-panel">
+                <div class="soc-panel-head">
+                  <h2 class="soc-panel-title">Attack simulation</h2>
+                  <span class="soc-panel-meta">Simulated scenarios</span>
+                </div>
+
+                <div class="posture-row">
+                  <span>Posture: <strong id="soc-active-posture">BASELINE</strong></span>
+                  <span>Router: <strong id="soc-active-router-state">STANDBY</strong></span>
+                </div>
+
+                <div class="dossier-card" id="attack-dossier">
+                  <div class="dossier-header">
+                    <span class="dossier-title" id="dossier-title">Forgery (QDS-T1)</span>
+                    <span class="soc-tag tag-forgery" id="dossier-layer">Profile T1</span>
+                  </div>
+                  <div class="dossier-desc" id="dossier-desc">
+                    Adversary guesses signature bits without Bell entanglement; mismatch jumps to ~50%, exceeding &tau;=0.2097.
+                  </div>
+                  <div class="dossier-meta" id="dossier-meta">
+                    <span>Category: Cryptographic</span>
+                    <span>Detection: Q-STDF ladder</span>
+                  </div>
+                </div>
+
+                <div class="attack-buttons-grid">
+                  <button type="button" class="btn-attack active-weapon" data-attack="forgery"
+                    data-title="Forgery (QDS-T1)"
+                    data-desc="Guesses signature bits without Bell entanglement; mismatch jumps to ~50%, exceeding &tau;=0.2097."
+                    data-layer="Profile T1"><span>Forgery</span><span class="attack-dot" aria-hidden="true"></span></button>
+                  <button type="button" class="btn-attack" data-attack="impersonation"
+                    data-title="Impersonation"
+                    data-desc="Eve signs with her own ML-DSA key while claiming Alice; attribution flags Eve."
+                    data-layer="PQC / QDS"><span>Impersonation</span><span class="attack-dot" aria-hidden="true"></span></button>
+                  <button type="button" class="btn-attack" data-attack="replay"
+                    data-title="Replay attack"
+                    data-desc="Re-submits a previously accepted bundle; duplicate nonce is rejected by SQLite cache."
+                    data-layer="Nonce cache"><span>Replay attack</span><span class="attack-dot" aria-hidden="true"></span></button>
+                  <button type="button" class="btn-attack" data-attack="unauth_verify"
+                    data-title="Unauthorized verifier"
+                    data-desc="An unregistered verifier attempts to validate a signature bundle."
+                    data-layer="Access control"><span>Unauthorized verifier</span><span class="attack-dot" aria-hidden="true"></span></button>
+                  <button type="button" class="btn-attack" data-attack="channel"
+                    data-title="Channel tap (Eve)"
+                    data-desc="Simulated eavesdropping raises QBER above the 11% BB84 cutoff."
+                    data-layer="QKD link"><span>Channel tap</span><span class="attack-dot" aria-hidden="true"></span></button>
+                  <button type="button" class="btn-attack" data-attack="param_tamper"
+                    data-title="Parameter downgrade"
+                    data-desc="Attempts to lower n_checks below the minimum secure bound."
+                    data-layer="Policy"><span>Parameter downgrade</span><span class="attack-dot" aria-hidden="true"></span></button>
+                </div>
+
+                <button type="button" id="soc-reset-btn" class="btn-reset">Reset defenses to S0</button>
+              </section>
+            </div>
           </div>
         </div>
 
-        <div style="flex: 1; overflow-y: auto; max-height: 480px;">
-          <table class="feed-table">
-            <thead>
-              <tr>
-                <th>Time</th>
-                <th>Threat Verdict</th>
-                <th>Stage</th>
-                <th>p̂</th>
-                <th>τ</th>
-                <th>Actor</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="soc-feed-body">
-              {% for event in events %}
-                <tr class="{% if event.threat_label != 'OK' %}feed-row-threat{% endif %} clickable-event" data-details="{{ event.details }}" data-verdict="{{ event.threat_label }}">
-                  <td>{{ event.timestamp.split('T')[1][:8] }}</td>
-                  <td>
-                    <span class="soc-tag tag-{{ event.threat_label.lower().replace('_', '-') }}">
-                      {{ event.threat_label }}
-                    </span>
-                  </td>
-                  <td>S{{ event.stage_s }} / Q{{ event.stage_q }}</td>
-                  <td>{{ "%.4f"|format(event.mismatch_rate) }}</td>
-                  <td>{{ "%.4f"|format(event.tau) }}</td>
-                  <td>{{ event.actor or 'system' }}</td>
-                  <td><button type="button" class="btn-inspect-event">🔍 Inspect</button></td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </div>
+        <!-- TAB 2: Router & Firewall -->
+        <div class="tab-pane is-hidden" data-pane="router">
+          <section class="soc-panel">
+            <div class="soc-panel-head">
+              <h2 class="soc-panel-title">
+                <span class="soc-pulse-indicator" id="router-status-dot" aria-hidden="true"></span>
+                OpenWrt router guard
+              </h2>
+              <span id="router-mode-badge" class="router-state-pill">OFFLINE</span>
+            </div>
 
+            <div class="router-meta-line">
+              Router 192.168.1.1 (Archer C6 fw4) &middot; KMS 192.168.1.2:8000 &middot; /tmp/router_guard.state: <strong id="soc-remote-state">UNKNOWN</strong>
+            </div>
+
+            <div class="router-metrics-grid">
+              <div class="router-metric-card">
+                <div class="router-metric-title">QBER</div>
+                <div id="router-qber-val" class="router-metric-val">N/A</div>
+              </div>
+              <div class="router-metric-card">
+                <div class="router-metric-title">Key rate</div>
+                <div id="router-keyrate-val" class="router-metric-val">N/A</div>
+              </div>
+              <div class="router-metric-card">
+                <div class="router-metric-title">Relay port 8765</div>
+                <div id="router-action-val" class="router-metric-val" style="font-size:13px;">OFFLINE</div>
+              </div>
+              <div class="router-metric-card">
+                <div class="router-metric-title">Channel status</div>
+                <div id="router-qber-status-text" class="router-metric-val" style="font-size:12.5px;">KMS offline</div>
+              </div>
+            </div>
+
+            <div class="qber-meter-wrap">
+              <div class="qber-head">
+                <span>QBER control (simulated KMS)</span>
+                <span class="mono" id="slider-readout">QBER: <strong>1.4%</strong></span>
+              </div>
+              <input type="range" id="qber-tactile-slider" min="0.0" max="22.0" step="0.2" value="1.4" class="tactile-slider" />
+              <div class="qber-track">
+                <div id="router-qber-fill" class="qber-fill" style="width: 7%;"></div>
+                <div class="qber-threshold-line" style="left: 18%;" title="4% warning"></div>
+                <div class="qber-threshold-line cutoff" style="left: 50%;" title="11% BB84 cutoff"></div>
+              </div>
+              <div class="qber-legend">
+                <span>0%</span><span>4% warning</span><span>11% BB84 cutoff</span><span>22%</span>
+              </div>
+            </div>
+
+            <div class="router-btns-grid">
+              <button type="button" class="btn-router btn-router-green" id="btn-router-force-green">Set green</button>
+              <button type="button" class="btn-router btn-router-yellow" id="btn-router-inject-yellow">Optical drift</button>
+              <button type="button" class="btn-router btn-router-red" id="btn-router-inject-red">Eavesdropper</button>
+              <button type="button" class="btn-router" id="btn-router-cycle-demo">Auto demo</button>
+            </div>
+
+            <div class="terminal-container">
+              <div class="terminal-header">
+                <span>nft list chain inet fw4 router_guard_forward</span>
+                <span id="router-drop-counter">Drops: N/A (not observed)</span>
+              </div>
+              <pre id="iptables-terminal-output" class="terminal-body"></pre>
+              <div class="terminal-cmd-bar">
+                <button type="button" class="btn-term-cmd" data-cmd="cat_state">cat state</button>
+                <button type="button" class="btn-term-cmd" data-cmd="nft_list">nft list</button>
+                <button type="button" class="btn-term-cmd" data-cmd="link_status">curl /link_status</button>
+                <button type="button" class="btn-term-cmd" id="btn-copy-ssh">Copy SSH</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 3: Event Log -->
+        <div class="tab-pane is-hidden" data-pane="events">
+          <section class="soc-panel">
+            <div class="soc-panel-head">
+              <h2 class="soc-panel-title">Security event log</h2>
+              <span class="soc-panel-meta">Auto-refresh preserves filters &amp; scroll</span>
+            </div>
+
+            <div class="feed-filters-bar">
+              <input type="text" id="feed-search-input" placeholder="Search actor, verdict, or tx ID..." class="feed-search" />
+              <div class="feed-filter-tags">
+                <button type="button" class="filter-tag active" data-filter="ALL">All</button>
+                <button type="button" class="filter-tag" data-filter="THREATS">Threats</button>
+                <button type="button" class="filter-tag" data-filter="FORGERY">Forgery</button>
+                <button type="button" class="filter-tag" data-filter="REPLAY">Replay</button>
+                <button type="button" class="filter-tag" data-filter="CHANNEL">Channel</button>
+                <button type="button" class="filter-tag" data-filter="HARDWARE">Router guard</button>
+              </div>
+            </div>
+
+            <div class="feed-scroll" id="feed-scroll-container">
+              <table class="feed-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Verdict</th>
+                    <th>Stage</th>
+                    <th>p&#770;</th>
+                    <th>&tau;</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="soc-feed-body">
+                  {% for event in events %}
+                    <tr class="{% if event.threat_label != 'OK' %}feed-row-threat{% endif %} clickable-event" data-details="{{ event.details }}" data-verdict="{{ event.threat_label }}">
+                      <td>{{ event.timestamp.split('T')[1][:8] }}</td>
+                      <td>
+                        <span class="soc-tag tag-{{ event.threat_label.lower().replace('_', '-') }}">
+                          {{ event.threat_label }}
+                        </span>
+                      </td>
+                      <td>S{{ event.stage_s }} / Q{{ event.stage_q }}</td>
+                      <td>{{ "%.4f"|format(event.mismatch_rate) }}</td>
+                      <td>{{ "%.4f"|format(event.tau) }}</td>
+                      <td>{{ event.actor or 'system' }}</td>
+                      <td><button type="button" class="btn-inspect-event">Inspect</button></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 4: Bounds & Reference -->
+        <div class="tab-pane is-hidden" data-pane="reference">
+          <div class="ref-grid">
+            <section class="soc-panel">
+              <div class="soc-panel-head">
+                <h2 class="soc-panel-title">Hoeffding bound calculator</h2>
+                <span id="soc-pforge-badge" class="soc-tag tag-green">P_forge: 9.40 &times; 10<sup>-7</sup></span>
+              </div>
+
+              <div class="bound-formula-banner">
+                &tau; = p&#8320; + &radic;(ln(1/&delta;) / 2n) &nbsp;|&nbsp; P_forge = &Sigma; C(n,k)&middot;(0.5)&#8319;
+              </div>
+
+              <div class="interactive-params-grid">
+                <div>
+                  <div class="param-label">Check positions (n)</div>
+                  <div class="param-btn-group" id="btn-group-n">
+                    <button type="button" class="btn-param" data-n="16">16</button>
+                    <button type="button" class="btn-param" data-n="32">32</button>
+                    <button type="button" class="btn-param active" data-n="64">64</button>
+                    <button type="button" class="btn-param" data-n="128">128</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="param-label">False-reject budget (&delta;)</div>
+                  <div class="param-btn-group" id="btn-group-delta">
+                    <button type="button" class="btn-param" data-delta="0.05">Lenient (0.05)</button>
+                    <button type="button" class="btn-param active" data-delta="0.01">Normal (0.01)</button>
+                    <button type="button" class="btn-param" data-delta="0.001">Strict (0.001)</button>
+                  </div>
+                </div>
+              </div>
+
+              <table class="params-table">
+                <tr><td>Noise floor (p&#8320;)</td><td id="soc-p0-val">0.02 (2.0%)</td></tr>
+                <tr><td>Selected check positions (n)</td><td id="soc-n-val">64 Qubits</td></tr>
+                <tr><td>Target confidence (1 &minus; &delta;)</td><td id="soc-delta-val">99.0% (&delta; = 0.01)</td></tr>
+                <tr><td>Hoeffding bound (&tau;)</td><td id="soc-tau-param-val"><strong>0.2097</strong></td></tr>
+                <tr><td>Adversary model</td><td>Unentangled blind-guessing (E[p&#770;] = 0.50)</td></tr>
+              </table>
+            </section>
+
+            <section class="soc-panel">
+              <div class="soc-panel-head">
+                <h2 class="soc-panel-title">Pauli correction table</h2>
+                <span class="soc-panel-meta">Profile T1 syndromes</span>
+              </div>
+              <table class="params-table pauli-table">
+                <thead>
+                  <tr><th>Syndrome</th><th>Gate U</th><th>Matrix</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>(0, 0)</code></td><td>I (Identity)</td><td>[1, 0; 0, 1]</td></tr>
+                  <tr><td><code>(0, 1)</code></td><td>X (Bit flip)</td><td>[0, 1; 1, 0]</td></tr>
+                  <tr><td><code>(1, 0)</code></td><td>Z (Phase flip)</td><td>[1, 0; 0, -1]</td></tr>
+                  <tr><td><code>(1, 1)</code></td><td>XZ (Bit + phase)</td><td>[0, -1; 1, 0]</td></tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+      </main>
     </div>
   </div>
 
-  <!-- Interactive Event Forensics Modal -->
-  <div id="forensic-modal" class="modal-backdrop hidden">
+  <!-- Forensic Event Details Modal -->
+  <div id="forensic-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="forensic-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <span class="modal-title">🔬 Cryptographic Forensics & Incident Dossier</span>
-        <button type="button" id="modal-close-btn" class="modal-close">&times;</button>
+        <span class="modal-title" id="forensic-modal-title">Forensic event details</span>
+        <button type="button" id="modal-close-btn" class="modal-close" aria-label="Close">&times;</button>
       </div>
-      <div class="modal-body" id="modal-content">
-        <!-- Injected via JavaScript -->
-      </div>
+      <div class="modal-body" id="modal-content"></div>
       <div class="modal-footer">
-        <button type="button" id="btn-copy-forensic-json" class="btn-modal-action">📋 Copy Forensic Dossier</button>
-        <button type="button" id="btn-modal-dismiss" class="btn-modal-secondary">Dismiss</button>
+        <button type="button" id="btn-copy-forensic-json" class="btn-modal-action">Copy JSON</button>
+        <button type="button" id="btn-modal-dismiss" class="btn-modal-secondary">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification Container -->
-  <div id="soc-toast" class="soc-toast hidden">Notification</div>
+  <div id="soc-toast" class="soc-toast hidden" role="status">Notification</div>
 
-  <script src="/static/js/soc.js?v=20260911_interactive_1"></script>
+  <script>
+    (function () {
+      const app = document.getElementById('soc-app');
+      const tabs = document.querySelectorAll('.soc-tab');
+      const panes = document.querySelectorAll('.tab-pane');
+      const sectionHeading = document.getElementById('soc-current-section');
+      const collapseBtn = document.getElementById('sidebar-collapse-btn');
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+
+      const titles = {
+        overview: 'Overview',
+        router: 'Router & Firewall',
+        events: 'Event Log',
+        reference: 'Bounds & Reference'
+      };
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const target = tab.getAttribute('data-tab');
+          tabs.forEach(function (t) {
+            const on = t === tab;
+            t.classList.toggle('active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          panes.forEach(function (p) {
+            p.classList.toggle('is-hidden', p.getAttribute('data-pane') !== target);
+          });
+          if (sectionHeading) sectionHeading.textContent = titles[target] || 'Overview';
+          app.classList.remove('mobile-open');
+          window.dispatchEvent(new Event('resize'));
+        });
+      });
+
+      if (collapseBtn) {
+        collapseBtn.addEventListener('click', function () {
+          app.classList.toggle('sidebar-collapsed');
+        });
+      }
+      if (mobileBtn) {
+        mobileBtn.addEventListener('click', function () {
+          app.classList.toggle('mobile-open');
+        });
+      }
+    })();
+  </script>
+  <script src="/static/js/soc.js?v=20261221_v5"></script>
 </body>
 </html>

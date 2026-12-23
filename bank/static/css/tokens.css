@@ -1,0 +1,126 @@
+/* ==========================================================================
+   ShorlyNot Design System — Shared Tokens & Base Primitives
+   Shared by both Customer Banking Portal (light) and SOC Console (dark).
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* 4px/8px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-med: 200ms;
+  --dur-modal: 220ms;
+
+  /* Banking Portal Light Tokens */
+  --bank-bg: #F7F8FA;
+  --bank-surface: #FFFFFF;
+  --bank-surface-2: #F1F4F8;
+  --bank-text: #172033;
+  --bank-text-secondary: #667085;
+  --bank-border: #E5E9F0;
+  --bank-border-strong: #CBD5E1;
+  --bank-brand: #1D4775;
+  --bank-brand-hover: #16385D;
+  --bank-blue: #326FC2;
+  --bank-blue-soft: #EBF2FC;
+  --bank-success: #16856B;
+  --bank-success-soft: #E8F5F1;
+  --bank-warning: #BC812F;
+  --bank-warning-soft: #FDF4E6;
+  --bank-danger: #C34D56;
+  --bank-danger-soft: #FCEEEF;
+  --bank-shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.04);
+  --bank-shadow: 0 1px 3px rgba(23, 32, 51, 0.05), 0 8px 24px -10px rgba(23, 32, 51, 0.08);
+
+  /* SOC Console Dark Tokens */
+  --soc-bg: #0D1420;
+  --soc-sidebar: #101A29;
+  --soc-surface: #151F2E;
+  --soc-surface-2: #1A2738;
+  --soc-surface-hover: #203044;
+  --soc-border: #28364A;
+  --soc-border-strong: #374963;
+  --soc-text: #E8EEF7;
+  --soc-text-secondary: #96A5B9;
+  --soc-text-muted: #6F8098;
+  --soc-accent: #6095E7;
+  --soc-accent-soft: rgba(96, 149, 231, 0.14);
+  --soc-success: #35B47D;
+  --soc-success-soft: rgba(53, 180, 125, 0.14);
+  --soc-warning: #E4AA52;
+  --soc-warning-soft: rgba(228, 170, 82, 0.14);
+  --soc-orange: #E68449;
+  --soc-orange-soft: rgba(230, 132, 73, 0.14);
+  --soc-danger: #E46C70;
+  --soc-danger-soft: rgba(228, 108, 112, 0.14);
+  --soc-critical: #E0527A;
+  --soc-critical-soft: rgba(224, 82, 122, 0.16);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Consistent Lucide-style line icon */
+.icon {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.icon-sm { width: 14px; height: 14px; }
+.icon-md { width: 18px; height: 18px; }
+.icon-lg { width: 22px; height: 22px; }
+.icon-xl { width: 28px; height: 28px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

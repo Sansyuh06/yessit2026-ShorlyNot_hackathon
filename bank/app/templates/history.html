@@ -1,31 +1,29 @@
 {% extends "base.html" %}
 
-{% block title %}Transaction Ledger · ShorlyNot Bank{% endblock %}
+{% block title %}Transaction History · ShorlyNot Bank{% endblock %}
 
 {% block content %}
-<div class="card">
-  <div class="card-header">
-    <div>
-      <h2 class="card-title">Quantum Audit Ledger</h2>
-      <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">
-        Complete chronological ledger of signed financial transactions and quantum verification metrics.
-      </p>
-    </div>
-    <span class="quantum-badge">Entries: {{ transactions|length }}</span>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Transaction history</h1>
+    <p class="page-subtitle">Chronological audit ledger of signed transfers and verification metrics.</p>
   </div>
+  <span class="quantum-badge tabular">{{ transactions|length }} ledger {{ 'entry' if transactions|length == 1 else 'entries' }}</span>
+</div>
 
+<div class="card card-flush">
   <div class="table-responsive">
     <table class="table">
       <thead>
         <tr>
           <th>Timestamp</th>
-          <th>Tx ID</th>
-          <th>From</th>
-          <th>To</th>
-          <th>Amount</th>
-          <th>Mismatch (p̂)</th>
-          <th>Threshold (τ)</th>
-          <th>Threat Verdict</th>
+          <th>Transaction ID</th>
+          <th>Sender</th>
+          <th>Recipient</th>
+          <th class="num">Amount</th>
+          <th class="num">Mismatch (p&#770;)</th>
+          <th class="num">Threshold (&tau;)</th>
+          <th>Verdict</th>
           <th>Stage</th>
           <th>Status</th>
         </tr>
@@ -34,15 +32,13 @@
         {% if transactions %}
           {% for tx in transactions %}
             <tr>
-              <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-muted);">
-                {{ tx.timestamp.split('T')[1][:8] }}
-              </td>
-              <td><code>{{ tx.tx_id[:12] }}...</code></td>
-              <td><strong>{{ tx.from_user }}</strong></td>
+              <td class="mono">{{ tx.timestamp.split('T')[0] }} {{ tx.timestamp.split('T')[1][:8] }}</td>
+              <td><span class="tx-id-trunc" title="{{ tx.tx_id }}">{{ tx.tx_id }}</span></td>
+              <td>{{ tx.from_user }}</td>
               <td><strong>{{ tx.to_user }}</strong></td>
-              <td>₹{{ "{:,.2f}".format(tx.amount) }}</td>
-              <td><code>{{ tx.mismatch_rate }}</code></td>
-              <td><code>{{ tx.tau }}</code></td>
+              <td class="num">₹{{ "{:,.2f}".format(tx.amount) }}</td>
+              <td class="num">{{ "%.4f"|format(tx.mismatch_rate) }}</td>
+              <td class="num">{{ "%.4f"|format(tx.tau) }}</td>
               <td>
                 <span class="badge {% if tx.threat_label == 'OK' %}badge-success{% else %}badge-danger{% endif %}">
                   {{ tx.threat_label }}
@@ -58,8 +54,13 @@
           {% endfor %}
         {% else %}
           <tr>
-            <td colspan="10" style="text-align: center; color: var(--text-muted); padding: 3rem;">
-              No ledger records found.
+            <td colspan="10" class="table-empty">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <strong>No ledger entries recorded</strong>
+              <span>Completed and rejected transfers will appear here chronologically.</span>
             </td>
           </tr>
         {% endif %}

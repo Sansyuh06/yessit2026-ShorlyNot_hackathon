@@ -3,115 +3,171 @@
 {% block title %}Dashboard · ShorlyNot Bank{% endblock %}
 
 {% block content %}
-<!-- Balance Hero Card -->
-<div class="balance-card">
+<div class="page-header">
   <div>
-    <span style="font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.85;">
-      Total Available Balance (INR)
-    </span>
+    <h1 class="page-title">Welcome back, {{ current_user.username.capitalize() }}</h1>
+    <p class="page-subtitle">Account overview, active security posture, and recent transfers.</p>
+  </div>
+</div>
+
+<!-- Balance Hero -->
+<section class="balance-hero" aria-label="Account balance">
+  <div>
+    <div class="balance-eyebrow">Total available balance (INR)</div>
     <div class="balance-amount">₹{{ "{:,.2f}".format(current_user.balance) }}</div>
-    <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem; align-items: center; font-size: 0.85rem; opacity: 0.9;">
-      <span>Account Holder: <strong>{{ current_user.username.capitalize() }}</strong></span>
-      <span>•</span>
-      <span>Key Binding: <code>{{ current_user.key_id }}</code></span>
+    <div class="balance-meta">
+      <span>Account holder: <strong>{{ current_user.username.capitalize() }}</strong></span>
+      <span>Key binding: <code>{{ current_user.key_id }}</code></span>
     </div>
   </div>
 
   <div class="balance-actions">
     {% if stage_state.stage_s.value < 2 %}
-      <a href="/transfer" class="btn btn-primary" style="background: white; color: var(--primary); font-weight: 700;">
-        💸 Send Quantum Transfer
+      <a href="/transfer" class="btn btn-primary btn-lg">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+        Send transfer
       </a>
     {% else %}
-      <button class="btn btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;">
-        ⛔ Transfers Suspended
-      </button>
+      <button type="button" class="btn btn-secondary btn-lg" disabled>Transfers suspended</button>
     {% endif %}
-    <a href="/history" class="btn btn-secondary" style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3);">
-      📋 Ledger Audit
+    <a href="/history" class="btn btn-secondary btn-lg">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+      </svg>
+      View transaction history
     </a>
   </div>
-</div>
+</section>
 
-<!-- Security Architecture Snapshot -->
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem;">
-  <div class="card" style="margin-bottom: 0;">
-    <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Quantum Signature Layer</div>
-    <div style="font-size: 1.25rem; font-weight: 800; color: var(--primary); margin: 0.4rem 0;">ShorlyNot-QDS-T1</div>
-    <p style="font-size: 0.85rem; color: var(--text-muted);">
-      Bell pair teleportation & Pauli eigenstate verification (I, X, Z, XZ).
-    </p>
-  </div>
-
-  <div class="card" style="margin-bottom: 0;">
-    <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Threat Detection Framework</div>
-    <div style="font-size: 1.25rem; font-weight: 800; color: var(--success); margin: 0.4rem 0;">Q-STDF (Non-ML)</div>
-    <p style="font-size: 0.85rem; color: var(--text-muted);">
-      Hoeffding inequality τ = 0.2097 with zero black-box AI dependencies.
-    </p>
-  </div>
-
-  <div class="card" style="margin-bottom: 0;">
-    <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Security Enforcement Stage</div>
-    <div style="font-size: 1.25rem; font-weight: 800; color: {% if stage_state.stage_s.value == 0 %}var(--success){% elif stage_state.stage_s.value == 1 %}var(--warning){% else %}var(--danger){% endif %}; margin: 0.4rem 0;">
-      Stage S{{ stage_state.stage_s.value }}
+<!-- Three Aligned Security Summaries -->
+<section class="security-grid" aria-label="Security status summary">
+  <div class="sec-panel">
+    <div class="sec-panel-top">
+      <span class="sec-panel-label">Quantum signature layer</span>
+      <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+      </svg>
     </div>
-    <p style="font-size: 0.85rem; color: var(--text-muted);">
-      {% if stage_state.stage_s.value < 2 %}Operational: Full banking services authorized.{% else %}Security Lock: Transfers suspended.{% endif %}
+    <div class="sec-panel-value">ShorlyNot-QDS-T1</div>
+    <p class="sec-panel-desc">Simulated Bell-pair teleportation and Pauli correction verification.</p>
+    <div class="sec-panel-meta">
+      <span>n = {{ stage_state.n }}</span>
+      <span>p&#8320; = {{ "%.2f"|format(stage_state.p0) }}</span>
+    </div>
+  </div>
+
+  <div class="sec-panel">
+    <div class="sec-panel-top">
+      <span class="sec-panel-label">Statistical bound (Q-STDF)</span>
+      <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+      </svg>
+    </div>
+    <div class="sec-panel-value">&tau; = {{ "%.4f"|format(stage_state.tau) }}</div>
+    <p class="sec-panel-desc">Deterministic Hoeffding acceptance threshold for transfer checks.</p>
+    <div class="sec-panel-meta">
+      <span>p&#770; = {{ "%.4f"|format(stage_state.last_mismatch) }}</span>
+      <span>&delta; = {{ "%.2f"|format(stage_state.delta) }}</span>
+    </div>
+  </div>
+
+  <div class="sec-panel">
+    <div class="sec-panel-top">
+      <span class="sec-panel-label">Security enforcement</span>
+      <span class="badge {% if stage_state.last_threat.value == 'OK' %}badge-success{% else %}badge-danger{% endif %}">
+        {{ stage_state.last_threat.value }}
+      </span>
+    </div>
+    <div class="sec-stage-pair">
+      <div class="sec-stage-item">
+        <span>Signature stage</span>
+        <strong class="{% if stage_state.stage_s.value == 0 %}is-ok{% elif stage_state.stage_s.value == 1 %}is-warn{% else %}is-danger{% endif %}">
+          S{{ stage_state.stage_s.value }}
+        </strong>
+      </div>
+      <div class="sec-stage-item">
+        <span>QKD link stage</span>
+        <strong>Q{{ stage_state.stage_q.value }}</strong>
+      </div>
+    </div>
+    <p class="sec-panel-desc">
+      {% if stage_state.stage_s.value < 2 %}
+        Normal policy: transfers permitted.
+      {% else %}
+        Restricted policy: new transfers suspended.
+      {% endif %}
     </p>
+    <div class="sec-panel-meta">
+      <span>S = enforcement</span>
+      <span>Q = QKD link</span>
+    </div>
   </div>
-</div>
+</section>
 
-<!-- Recent Transactions Table -->
-<div class="card">
-  <div class="card-header">
-    <h3 class="card-title">Recent Quantum-Signed Ledger Transactions</h3>
-    <a href="/history" style="font-size: 0.875rem; color: var(--primary); font-weight: 600; text-decoration: none;">View All &rarr;</a>
+<!-- Recent Transactions -->
+<section aria-label="Recent transactions">
+  <div class="section-header">
+    <h2 class="section-title">Recent transactions</h2>
+    <a href="/history" class="link-subtle">View all transactions</a>
   </div>
 
-  <div class="table-responsive">
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Tx ID</th>
-          <th>Recipient</th>
-          <th>Amount</th>
-          <th>Mismatch (p̂)</th>
-          <th>Threshold (τ)</th>
-          <th>Threat Verdict</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% if recent_transactions %}
-          {% for tx in recent_transactions %}
+  <div class="card card-flush">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Transaction ID</th>
+            <th>Recipient</th>
+            <th class="num">Amount</th>
+            <th class="num">Mismatch (p&#770;)</th>
+            <th class="num">Threshold (&tau;)</th>
+            <th>Verdict</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if recent_transactions %}
+            {% for tx in recent_transactions %}
+              <tr>
+                <td><span class="tx-id-trunc" title="{{ tx.tx_id }}">{{ tx.tx_id }}</span></td>
+                <td><strong>{{ tx.to_user }}</strong></td>
+                <td class="num">₹{{ "{:,.2f}".format(tx.amount) }}</td>
+                <td class="num">{{ "%.4f"|format(tx.mismatch_rate) }}</td>
+                <td class="num">{{ "%.4f"|format(tx.tau) }}</td>
+                <td>
+                  <span class="badge {% if tx.threat_label == 'OK' %}badge-success{% else %}badge-danger{% endif %}">
+                    {{ tx.threat_label }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge {% if tx.status == 'COMMITTED' %}badge-success{% else %}badge-danger{% endif %}">
+                    {{ tx.status }}
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
             <tr>
-              <td><code>{{ tx.tx_id[:10] }}...</code></td>
-              <td><strong>{{ tx.to_user }}</strong></td>
-              <td>₹{{ "{:,.2f}".format(tx.amount) }}</td>
-              <td><code>{{ tx.mismatch_rate }}</code></td>
-              <td><code>{{ tx.tau }}</code></td>
-              <td>
-                <span class="badge {% if tx.threat_label == 'OK' %}badge-success{% else %}badge-danger{% endif %}">
-                  {{ tx.threat_label }}
-                </span>
-              </td>
-              <td>
-                <span class="badge {% if tx.status == 'COMMITTED' %}badge-success{% else %}badge-danger{% endif %}">
-                  {{ tx.status }}
-                </span>
+              <td colspan="7" class="table-empty">
+                <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <strong>No transactions yet</strong>
+                <span>Send a transfer to see signed ledger entries and verification results here.</span>
               </td>
             </tr>
-          {% endfor %}
-        {% else %}
-          <tr>
-            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
-              No transactions recorded yet. Send your first quantum-signed transfer!
-            </td>
-          </tr>
-        {% endif %}
-      </tbody>
-    </table>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
   </div>
-</div>
+</section>
 {% endblock %}
